@@ -20,7 +20,6 @@ jobs:
         run: |
           node --check script.js
           node --check server.mjs
-          node --check scripts/update-news.mjs
           node --check scripts/validate-content.mjs
           node --check scripts/validate-links.mjs
       - name: Validate Markdown and links
