@@ -16,10 +16,8 @@ npm run dev
 
 초기 설정 후 저장소 Settings → Pages에서 Source가 `GitHub Actions`인지 확인하세요.
 
-## 자동 뉴스 업데이트
+## 콘텐츠 업데이트
 
-`.github/workflows/update-news.yml`이 한국 시간 기준 오전 8시 30분, 오후 12시 30분, 오후 5시에 실행됩니다. 공식 RSS/Atom 피드에서 새 항목을 확인하고, 기존 Markdown의 제목·원문 URL과 비교한 뒤 새 내용만 학습형 Markdown으로 생성합니다.
+새로운 소식의 확인과 학습용 Markdown 작성은 Codex 대화에서 진행합니다. Codex가 먼저 새 소식과 근거를 보고하고, 사용자가 `올려줘`라고 승인한 경우에만 Markdown 수정, 검증, PR, `main` 머지를 진행합니다.
 
-자동화 활성화 전 저장소 Settings → Secrets and variables → Actions에 `OPENAI_API_KEY` Secret을 추가해야 합니다. 선택적으로 `OPENAI_MODEL` Repository Variable을 지정할 수 있습니다.
-
-AI 생성 단계는 저장소 읽기 권한만 가지며, Markdown·URL·비밀정보 검증을 통과한 결과만 게시 단계가 `main`에 반영합니다. 새 내용이 없으면 커밋하지 않습니다.
+`main`에 머지되면 GitHub Pages가 자동 배포됩니다. 저장소에 OpenAI API Secret을 추가할 필요는 없습니다. 자세한 운영 순서는 [`docs/CONTENT_WORKFLOW.md`](docs/CONTENT_WORKFLOW.md)를 참고하세요.
