@@ -1,0 +1,31 @@
+import { readdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
+
+const dir = new URL('../content/updates/', import.meta.url);
+const files = (await readdir(dir)).filter((file) => file.endsWith('.md')).sort();
+const required = ['## 한줄 요약', '## 용어부터 이해하기', '## 왜 중요한가요?', '## 바로 해볼 학습 순서', '## 작은 실습', '## 출처'];
+const urls = new Set();
+const titles = new Set();
+const errors = [];
+
+for (const file of files) {
+  const text = await readFile(new URL(file, dir), 'utf8');
+  const frontmatter = text.match(/^---\n([\s\S]*?)\n---/);
+  if (!frontmatter) { errors.push(`${file}: frontmatter missing`); continue; }
+  const id = frontmatter[1].match(/^id:\s*["'](.+?)["']$/m)?.[1];
+  for (const key of ['updated_at', 'learning_goal', 'source_checked_at', 'novelty_type', 'source_type', 'reading_time']) if (!new RegExp(`^${key}:`, 'm').test(frontmatter[1])) errors.push(`${file}: ${key} missing`);
+  const title = frontmatter[1].match(/^title:\s*["'](.+?)["']$/m)?.[1];
+  const sourceUrl = frontmatter[1].match(/^source_url:\s*["'](.+?)["']$/m)?.[1];
+  if (!id) errors.push(`${file}: id missing`);
+  if (!title) errors.push(`${file}: title missing`);
+  if (title && titles.has(title)) errors.push(`${file}: duplicate title`);
+  if (title) titles.add(title);
+  if (!sourceUrl || !/^https:\/\//.test(sourceUrl)) errors.push(`${file}: source_url must use https`);
+  if (sourceUrl && urls.has(sourceUrl)) errors.push(`${file}: duplicate source_url`);
+  if (sourceUrl) urls.add(sourceUrl);
+  for (const section of required) if (!text.includes(section)) errors.push(`${file}: missing ${section}`);
+  if (/api[_-]?key|sk-[A-Za-z0-9]{20,}|BEGIN PRIVATE KEY/i.test(text)) errors.push(`${file}: possible secret detected`);
+}
+
+if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
+console.log(`Validated ${files.length} Markdown article(s).`);
