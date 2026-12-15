@@ -1,0 +1,33 @@
+name: Validate site content
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check script.js
+          node --check server.mjs
+          node --check scripts/update-news.mjs
+          node --check scripts/validate-content.mjs
+          node --check scripts/validate-links.mjs
+      - name: Validate Markdown and links
+        run: |
+          npm run validate:content
+          npm run validate:links
+      - name: Validate workflow YAML
+        run: ruby -e "require 'yaml'; Dir['.github/workflows/*.yml'].each { |f| YAML.load_file(f); puts \"YAML OK #{f}\" }"
+      - name: Check diff whitespace
+        run: git diff --check
