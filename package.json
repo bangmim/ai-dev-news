@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node server.mjs"
+    "dev": "node server.mjs",
+    "validate:content": "node scripts/validate-content.mjs",
+    "validate:links": "node scripts/validate-links.mjs",
+    "update:news": "node scripts/update-news.mjs"
   }
 }

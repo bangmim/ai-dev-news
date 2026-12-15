@@ -1,0 +1,16 @@
+[
+  {
+    "title": "React Native 0.89: 네이티브 빌드와 개발 도구의 변화",
+    "date": "2026-12-15",
+    "category": "React Native·Expo",
+    "importance": "high",
+    "summary": "Swift Package Manager 기본화, 공통 애니메이션 백엔드, DevTools 개선을 중심으로 React Native 0.89의 의미를 설명합니다.",
+    "terms": [
+      {"english": "React Native", "pronunciation": "리액트 네이티브", "meaning": "JavaScript로 모바일 앱을 만드는 프레임워크"},
+      {"english": "Swift Package Manager", "pronunciation": "스위프트 패키지 매니저", "meaning": "iOS 라이브러리 의존성 관리 도구"}
+    ],
+    "sourceName": "React Native 공식 블로그",
+    "sourceUrl": "https://reactnative.dev/blog",
+    "markdownUrl": "content/updates/2026-12-15-react-native-089.md"
+  }
+]
