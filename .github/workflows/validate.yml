@@ -28,6 +28,6 @@ jobs:
           npm run validate:content
           npm run validate:links
       - name: Validate workflow YAML
-        run: ruby -e "require 'yaml'; Dir['.github/workflows/*.yml'].each { |f| YAML.load_file(f); puts \"YAML OK #{f}\" }"
+        run: ruby -e 'require "yaml"; Dir[".github/workflows/*.yml"].each { |f| YAML.load_file(f); puts "YAML OK #{f}" }'
       - name: Check diff whitespace
         run: git diff --check
