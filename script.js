@@ -32,6 +32,19 @@ fetch('content/index.json')
   .then((response) => response.ok ? response.json() : Promise.reject(new Error('feed unavailable')))
   .then((articles) => {
     if (latestDate && articles[0]?.date) latestDate.textContent = formatDate(articles[0].date);
+    if (learning) {
+      const title = learning.querySelector('#learning-title');
+      const intro = learning.querySelector('.learning-intro');
+      const firstLesson = learning.querySelector('.lesson-card');
+      if (title) title.textContent = '날짜별 학습 노트';
+      if (intro) intro.textContent = '소식을 읽고 끝내지 않도록, 날짜별로 개념을 이해하고 작은 기능으로 연습하는 순서까지 정리했습니다.';
+      if (firstLesson && !learning.querySelector('.learning-day-heading')) {
+        const heading = document.createElement('div');
+        heading.className = 'learning-day-heading';
+        heading.innerHTML = `<p class="eyebrow">${formatDate(articles[0]?.date) || '최신 날짜'}</p><h3>학습 노트 ${learning.querySelectorAll('.lesson-card').length}개</h3>`;
+        firstLesson.before(heading);
+      }
+    }
     newsFeed.replaceChildren();
     const grouped = new Map();
     for (const article of articles) {
