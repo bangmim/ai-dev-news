@@ -1,5 +1,33 @@
 [
   {
+    "title": "Android CLI: AI가 화면 검증과 실기기 분석까지 돕기 시작했습니다",
+    "date": "2026-12-16",
+    "category": "Android·AI 개발 도구",
+    "importance": "high",
+    "summary": "Android CLI가 Compose 화면 확인, 실기기 테스트, Crashlytics 분석, 성능 측정까지 AI 에이전트가 연결할 수 있도록 확장됐습니다.",
+    "terms": [
+      {"english": "Android CLI", "pronunciation": "안드로이드 씨엘아이", "meaning": "Android 개발 도구를 터미널에서 사용하는 도구"},
+      {"english": "Crashlytics", "pronunciation": "크래시리틱스", "meaning": "앱 오류와 충돌을 수집하는 Firebase 도구"}
+    ],
+    "sourceName": "Android Developers 공식 블로그",
+    "sourceUrl": "https://developer.android.com/blog/posts/android-cli-skills-compose-previews-crashlytics-profiling",
+    "markdownUrl": "content/updates/2026-12-16-android-cli-skills.md"
+  },
+  {
+    "title": "ML Kit Decisions API Alpha: 간단한 AI 판단을 기기 안에서 처리합니다",
+    "date": "2026-12-16",
+    "category": "Android·모바일 AI",
+    "importance": "high",
+    "summary": "ML Kit Decisions API가 기기 안에서 예·아니오·분류·점수 판단을 수행하는 Alpha API로 공개됐습니다.",
+    "terms": [
+      {"english": "ML Kit Decisions API", "pronunciation": "엠엘 키트 디시전스 에이피아이", "meaning": "기기 안에서 제한된 AI 판단을 수행하는 API"},
+      {"english": "On-device AI", "pronunciation": "온디바이스 에이아이", "meaning": "서버가 아니라 사용자의 기기에서 실행되는 AI"}
+    ],
+    "sourceName": "Android Developers 공식 블로그",
+    "sourceUrl": "https://developer.android.com/blog/posts/fast-calibrated-on-device-decisions-ml-kit-decisions-api",
+    "markdownUrl": "content/updates/2026-12-16-ml-kit-decisions-api.md"
+  },
+  {
     "title": "React Native 0.89: 네이티브 빌드와 개발 도구의 변화",
     "date": "2026-12-15",
     "category": "React Native·Expo",
