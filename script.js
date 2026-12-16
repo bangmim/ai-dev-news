@@ -18,7 +18,7 @@ const feed = document.createElement('section');
 feed.id = 'latest-updates';
 feed.className = 'latest-updates shell';
 feed.setAttribute('aria-labelledby', 'latest-title');
-feed.innerHTML = '<div class="section-heading"><p class="eyebrow">PUBLISHED ARCHIVE</p><h2 id="latest-title">자동 업데이트된 학습 글</h2><p class="learning-intro">검증과 중복 확인을 통과한 Markdown 글만 이곳에 쌓입니다.</p></div><div id="news-feed" class="news-feed"><p class="muted">게시된 학습 글을 불러오는 중입니다.</p></div>';
+feed.innerHTML = '<div class="section-heading"><p class="eyebrow">PUBLISHED ARCHIVE</p><h2 id="latest-title">자동 업데이트된 학습 글</h2><p class="learning-intro">새 글이 위에 추가되고, 지난 학습 글도 삭제하지 않고 계속 보관합니다.</p></div><div id="news-feed" class="news-feed"><p class="muted">게시된 학습 글을 불러오는 중입니다.</p></div>';
 const learning = document.querySelector('.learning');
 if (learning) learning.before(feed);
 
@@ -33,22 +33,39 @@ fetch('content/index.json')
   .then((articles) => {
     if (latestDate && articles[0]?.date) latestDate.textContent = formatDate(articles[0].date);
     newsFeed.replaceChildren();
-    for (const article of articles.slice(0, 8)) {
-      const card = document.createElement('article');
-      card.className = 'news-card';
-      const meta = document.createElement('div');
-      meta.className = 'news-meta';
-      meta.textContent = `${article.date || ''} · ${article.category || 'AI 개발'}`;
-      const title = document.createElement('h3');
-      title.textContent = article.title || '제목 없음';
-      const source = document.createElement('a');
-      source.className = 'source-link';
-      source.href = article.sourceUrl;
-      source.target = '_blank';
-      source.rel = 'noopener noreferrer';
-      source.textContent = `${article.sourceName || '원문'} 사이트로 이동 ↗`;
-      card.append(meta, title, source);
-      newsFeed.append(card);
+    const grouped = new Map();
+    for (const article of articles) {
+      const date = article.date || '날짜 미상';
+      if (!grouped.has(date)) grouped.set(date, []);
+      grouped.get(date).push(article);
+    }
+    for (const [date, dayArticles] of grouped) {
+      const day = document.createElement('section');
+      day.className = 'news-day';
+      const heading = document.createElement('h3');
+      heading.className = 'news-day-title';
+      heading.textContent = `${formatDate(date) || date} · ${dayArticles.length}개 글`;
+      const grid = document.createElement('div');
+      grid.className = 'news-day-grid';
+      for (const article of dayArticles) {
+        const card = document.createElement('article');
+        card.className = 'news-card';
+        const meta = document.createElement('div');
+        meta.className = 'news-meta';
+        meta.textContent = `${article.category || 'AI 개발'} · ${article.importance === 'high' ? '중요' : '읽어보기'}`;
+        const title = document.createElement('h4');
+        title.textContent = article.title || '제목 없음';
+        const source = document.createElement('a');
+        source.className = 'source-link';
+        source.href = article.sourceUrl;
+        source.target = '_blank';
+        source.rel = 'noopener noreferrer';
+        source.textContent = `${article.sourceName || '원문'} 사이트로 이동 ↗`;
+        card.append(meta, title, source);
+        grid.append(card);
+      }
+      day.append(heading, grid);
+      newsFeed.append(day);
     }
     if (!articles.length) newsFeed.innerHTML = '<p class="muted">아직 게시된 학습 글이 없습니다.</p>';
   })
