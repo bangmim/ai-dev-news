@@ -23,9 +23,15 @@ const learning = document.querySelector('.learning');
 if (learning) learning.before(feed);
 
 const newsFeed = feed.querySelector('#news-feed');
+const latestDate = document.querySelector('#latest-date');
+const formatDate = (value) => {
+  const [year, month, day] = String(value || '').split('-');
+  return year && month && day ? `${year}. ${month}. ${day}` : '';
+};
 fetch('content/index.json')
   .then((response) => response.ok ? response.json() : Promise.reject(new Error('feed unavailable')))
   .then((articles) => {
+    if (latestDate && articles[0]?.date) latestDate.textContent = formatDate(articles[0].date);
     newsFeed.replaceChildren();
     for (const article of articles.slice(0, 8)) {
       const card = document.createElement('article');
