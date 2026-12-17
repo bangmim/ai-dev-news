@@ -1,5 +1,33 @@
 [
   {
+    "title": "Google Play 2026: 앱 성능 진단과 AI 배포 도구가 더 구체적으로 바뀌었습니다",
+    "date": "2026-12-17",
+    "category": "Android·앱 배포",
+    "importance": "high",
+    "summary": "Google Play가 Android vitals의 메모리·DEX 최적화 지표와 Gemini 기반 스토어 등록정보·상품 관리 도구를 확대했습니다.",
+    "terms": [
+      {"english": "Android vitals", "pronunciation": "안드로이드 바이털스", "meaning": "실제 사용자 환경의 앱 품질 지표"},
+      {"english": "DEX", "pronunciation": "덱스", "meaning": "Android가 실행하는 바이트코드 형식"}
+    ],
+    "sourceName": "Android Developers 공식 블로그",
+    "sourceUrl": "https://developer.android.com/blog/posts/notes-from-google-play-2026",
+    "markdownUrl": "content/updates/2026-12-17-google-play-2026-developer-tools.md"
+  },
+  {
+    "title": "OpenAI Agents API: 에이전트 결과를 별도 평가자가 다시 검사할 수 있습니다",
+    "date": "2026-12-17",
+    "category": "AI 개발 도구",
+    "importance": "high",
+    "summary": "Agents API 공개 베타에서 에이전트 결과를 별도 평가자가 확인하고, 필요하면 제한된 횟수만큼 수정하도록 구성할 수 있습니다.",
+    "terms": [
+      {"english": "Agents API", "pronunciation": "에이전츠 에이피아이", "meaning": "AI 에이전트를 애플리케이션에 연결하는 API"},
+      {"english": "Evaluator", "pronunciation": "이밸류에이터", "meaning": "에이전트 결과가 조건을 만족하는지 검사하는 평가자"}
+    ],
+    "sourceName": "OpenAI Developers 공식 변경 기록",
+    "sourceUrl": "https://developers.openai.com/api/docs/changelog",
+    "markdownUrl": "content/updates/2026-12-17-openai-agents-outcome-evaluator.md"
+  },
+  {
     "title": "Android CLI: AI가 화면 검증과 실기기 분석까지 돕기 시작했습니다",
     "date": "2026-12-16",
     "category": "Android·AI 개발 도구",
