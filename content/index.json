@@ -1,5 +1,20 @@
 [
   {
+    "title": "Expo CI에 AI 모바일 테스트를 연결합니다: 코드 변경마다 출시 전 검증",
+    "date": "2026-12-17",
+    "category": "React Native·Expo",
+    "importance": "high",
+    "summary": "Expo CI에서 Momentic의 모바일 E2E 테스트와 AI QA 에이전트 Mo를 빌드 직후 실행해, 리뷰·배포 전에 로그인·키보드·화면 회귀를 자동으로 찾을 수 있게 됐습니다.",
+    "terms": [
+      {"english": "Expo CI", "pronunciation": "엑스포 씨아이", "meaning": "Expo 빌드와 검사를 자동 실행하는 환경"},
+      {"english": "End-to-end test", "pronunciation": "엔드 투 엔드 테스트", "meaning": "사용자 행동처럼 앱의 처음부터 끝까지 확인하는 테스트"},
+      {"english": "AI QA agent", "pronunciation": "에이아이 큐에이 에이전트", "meaning": "앱을 탐색하며 버그를 찾는 AI 품질 검사 도구"}
+    ],
+    "sourceName": "Expo 공식 블로그",
+    "sourceUrl": "https://expo.dev/blog/agentic-mobile-testing-momentic-expo-ci",
+    "markdownUrl": "content/updates/2026-12-17-expo-momentic-agentic-testing.md"
+  },
+  {
     "title": "Google Play 2026: 앱 성능 진단과 AI 배포 도구가 더 구체적으로 바뀌었습니다",
     "date": "2026-12-17",
     "category": "Android·앱 배포",
