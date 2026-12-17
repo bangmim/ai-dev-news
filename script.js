@@ -24,6 +24,7 @@ if (learning) learning.before(feed);
 
 const newsFeed = feed.querySelector('#news-feed');
 const latestDate = document.querySelector('#latest-date');
+const summaryGrid = document.querySelector('.summary-grid');
 const formatDate = (value) => {
   const [year, month, day] = String(value || '').split('-');
   return year && month && day ? `${year}. ${month}. ${day}` : '';
@@ -51,11 +52,56 @@ const dateFromKey = (value) => {
   return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : null;
 };
 
+const renderSummary = (articles) => {
+  if (!summaryGrid || !articles.length) return;
+  const latestArticleDate = articles[0]?.date;
+  const latestArticles = articles.filter((article) => article.date === latestArticleDate).slice(0, 3);
+  if (!latestArticles.length) return;
+  const heading = summaryGrid.querySelector('#summary-title');
+  if (heading) heading.textContent = `오늘의 핵심 · ${formatDate(latestArticleDate)}`;
+  summaryGrid.querySelectorAll('.signal-card').forEach((card) => card.remove());
+  const accents = ['accent-blue', 'accent-orange', 'accent-green'];
+  latestArticles.forEach((article, index) => {
+    const card = document.createElement('article');
+    card.className = `signal-card ${accents[index]}`;
+    const number = document.createElement('span');
+    number.className = 'number';
+    number.textContent = String(index + 1).padStart(2, '0');
+    const category = document.createElement('p');
+    category.className = 'summary-category';
+    category.textContent = article.category || 'AI 개발';
+    const title = document.createElement('h3');
+    title.textContent = article.title || '제목 없음';
+    const summary = document.createElement('p');
+    summary.textContent = article.summary || '새로운 개발 소식을 확인해 보세요.';
+    const detail = document.createElement('div');
+    detail.className = 'insight-detail';
+    const detailTitle = document.createElement('strong');
+    detailTitle.textContent = '개발자에게 중요한 이유';
+    const detailText = document.createElement('p');
+    detailText.textContent = `${article.category || '이 분야'}의 최신 변화이므로, 현재 프로젝트의 의존성·배포·검증 흐름과 연결해 확인할 가치가 있습니다.`;
+    detail.append(detailTitle, detailText);
+    card.append(number, category, title, summary, detail);
+    if (typeof article.sourceUrl === 'string' && /^https:\/\//.test(article.sourceUrl)) {
+      const source = document.createElement('a');
+      source.className = 'source-link';
+      source.href = article.sourceUrl;
+      source.target = '_blank';
+      source.rel = 'noopener noreferrer';
+      source.textContent = `${article.sourceName || '원문'} 사이트로 이동 ↗`;
+      source.setAttribute('aria-label', `${source.textContent} (새 탭)`);
+      card.append(source);
+    }
+    summaryGrid.append(card);
+  });
+};
+
 fetch('content/index.json')
   .then((response) => response.ok ? response.json() : Promise.reject(new Error('feed unavailable')))
   .then((articles) => {
     if (!Array.isArray(articles)) throw new Error('invalid feed');
     if (latestDate && articles[0]?.date) latestDate.textContent = formatDate(articles[0].date);
+    renderSummary(articles);
     if (learning) {
       const title = learning.querySelector('#learning-title');
       const intro = learning.querySelector('.learning-intro');
