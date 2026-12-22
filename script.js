@@ -18,7 +18,7 @@ const feed = document.createElement('section');
 feed.id = 'latest-updates';
 feed.className = 'latest-updates shell';
 feed.setAttribute('aria-labelledby', 'latest-title');
-feed.innerHTML = '<div class="section-heading"><p class="eyebrow">PUBLISHED ARCHIVE</p><h2 id="latest-title">자동 업데이트된 학습 글</h2><p class="learning-intro">새 글이 위에 추가되고, 지난 학습 글도 삭제하지 않고 계속 보관합니다.</p></div><div id="news-feed" class="news-feed"><p class="muted">게시된 학습 글을 불러오는 중입니다.</p></div>';
+feed.innerHTML = '<div class="section-heading"><p class="eyebrow">PUBLISHED ARCHIVE</p><h2 id="latest-title">확인하고 게시한 학습 글</h2><p class="learning-intro">새 글이 위에 추가되고, 지난 학습 글도 삭제하지 않고 계속 보관합니다.</p></div><div id="news-feed" class="news-feed"><p class="muted">게시된 학습 글을 불러오는 중입니다.</p></div>';
 const learning = document.querySelector('.learning');
 if (learning) learning.before(feed);
 
@@ -77,10 +77,13 @@ const categoryForArticle = (article) => {
   return [...inferred].filter((value) => categoryMeta[value]);
 };
 
-const renderCategoryNews = (articles, notice = '') => {
+// 분야마다 RSS 소식이 있으면 그것을, 없으면 승인해 게시한 글을 보여 준다.
+const renderCategoryNews = (newsItems, articles, notice = '') => {
   if (!categoryList) return;
   const grouped = new Map(Object.keys(categoryMeta).map((category) => [category, []]));
-  articles.forEach((article) => categoryForArticle(article).forEach((category) => grouped.get(category).push(article)));
+  newsItems.forEach((item) => categoryForArticle(item).forEach((category) => grouped.get(category).push(item)));
+  const covered = new Set([...grouped].filter(([, items]) => items.length).map(([category]) => category));
+  articles.forEach((article) => categoryForArticle(article).filter((category) => !covered.has(category)).forEach((category) => grouped.get(category).push(article)));
   categoryList.replaceChildren();
   if (notice) {
     const note = document.createElement('p');
@@ -94,13 +97,14 @@ const renderCategoryNews = (articles, notice = '') => {
     return;
   }
   visibleCategories.forEach(([category, rawItems]) => {
-    const items = [...rawItems].sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+    const items = [...rawItems].sort((a, b) => String(b.publishedAt || b.date || '').localeCompare(String(a.publishedAt || a.date || '')));
     const meta = categoryMeta[category];
     const section = document.createElement('section');
     section.className = 'category-news';
     const heading = document.createElement('div');
     heading.className = 'category-news-heading';
-    heading.innerHTML = `<div class="category-heading-label"><span class="category-icon ${meta.tone}">${meta.icon}</span><div><h3>${category}</h3><p>${meta.description}</p></div></div><span class="category-count">전체 ${items.length}개 · 최신 ${Math.min(items.length, 4)}개 표시</span>`;
+    heading.innerHTML = `<div class="category-heading-label"><span class="category-icon ${meta.tone}"></span><div><h3>${category}</h3><p>${meta.description}</p></div></div><span class="category-count">전체 ${items.length}개 · 최신 ${Math.min(items.length, 4)}개 표시</span>`;
+    heading.querySelector('.category-icon').textContent = meta.icon;
     const grid = document.createElement('div');
     grid.className = 'category-news-grid';
     items.slice(0, 4).forEach((article) => {
@@ -108,14 +112,17 @@ const renderCategoryNews = (articles, notice = '') => {
       card.className = 'category-news-card';
       const metaLine = document.createElement('p');
       metaLine.className = 'category-news-meta';
-      metaLine.textContent = `${formatDate(article.date)} · ${article.provider || '뉴스 검색 결과'}`;
+      metaLine.textContent = `${formatDate(article.date)} · ${article.feed ? '공식 RSS' : '확인하고 게시한 글'}`;
       const title = document.createElement('h4');
       title.textContent = article.title || '제목 없음';
-      const summary = document.createElement('p');
-      summary.className = 'category-news-summary';
-      summary.textContent = article.summary || '내용을 확인해 보세요.';
-      card.append(metaLine, title, summary);
-      if (typeof article.sourceUrl === 'string' && /^https:\/\//.test(article.sourceUrl)) {
+      card.append(metaLine, title);
+      if (article.summary) {
+        const summary = document.createElement('p');
+        summary.className = 'category-news-summary';
+        summary.textContent = article.summary;
+        card.append(summary);
+      }
+      if (typeof article.sourceUrl === 'string' && /^https?:\/\//.test(article.sourceUrl)) {
         const source = document.createElement('a');
         source.className = 'source-link';
         source.href = article.sourceUrl;
@@ -187,20 +194,15 @@ Promise.all([
   loadJson('content/index.json', null),
   loadJson('content/news.json', null)
 ])
-  .then(([articles, newsItems]) => {
+  .then(([articles, news]) => {
     if (!Array.isArray(articles)) throw new Error('invalid feed');
     if (latestDate && articles[0]?.date) latestDate.textContent = formatDate(articles[0].date);
     renderSummary(articles);
-    if (newsItems === null) {
-      renderCategoryNews([], '네이버 뉴스 검색 결과를 불러오지 못했습니다. 기존 학습 글은 날짜별 보관함에서 확인할 수 있습니다.');
-    } else if (newsItems.length) {
-      renderCategoryNews(newsItems);
-    } else {
-      renderCategoryNews(
-        articles.map((article) => ({ ...article, provider: '기존 학습 글' })),
-        '아직 네이버 뉴스가 수집되지 않아 기존 학습 글을 미리 표시합니다.'
-      );
-    }
+    const newsItems = Array.isArray(news?.items) ? news.items : [];
+    const checkedAt = new Date(news?.fetchedAt || '');
+    renderCategoryNews(newsItems, articles, newsItems.length && !Number.isNaN(checkedAt.getTime())
+      ? `개발 소식은 공식 RSS의 제목과 원문 링크입니다. 마지막 확인: ${checkedAt.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'medium', timeStyle: 'short' })}`
+      : '공식 RSS 소식을 불러오지 못해 확인하고 게시한 글만 표시합니다.');
     if (learning) {
       const title = learning.querySelector('#learning-title');
       const intro = learning.querySelector('.learning-intro');

@@ -4,6 +4,11 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    # 공식 RSS 갱신. UTC 기준이며 한국시간 08:30, 12:30, 17:10
+    - cron: '30 23 * * *'
+    - cron: '30 3 * * *'
+    - cron: '10 8 * * *'
 
 permissions:
   contents: read
@@ -23,6 +28,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # 결과를 커밋하지 않고 배포 묶음에만 넣는다(GITHUB_TOKEN 커밋은 배포를 시작하지 못한다).
+      - name: Fetch official RSS news
+        env:
+          NEWS_PREVIOUS_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/content/news.json
+        run: node scripts/fetch-news.mjs ${{ github.event_name == 'schedule' && '--strict' || '' }}
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
@@ -38,3 +52,4 @@ jobs:
         run: |
           curl --fail --silent --show-error --location "${{ steps.deployment.outputs.page_url }}"
           curl --fail --silent --show-error --location "${{ steps.deployment.outputs.page_url }}content/index.json"
+          curl --fail --silent --show-error --location "${{ steps.deployment.outputs.page_url }}content/news.json"
