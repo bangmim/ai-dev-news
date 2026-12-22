@@ -18,7 +18,7 @@ const feed = document.createElement('section');
 feed.id = 'latest-updates';
 feed.className = 'latest-updates shell';
 feed.setAttribute('aria-labelledby', 'latest-title');
-feed.innerHTML = '<div class="section-heading"><p class="eyebrow">PUBLISHED ARCHIVE</p><h2 id="latest-title">확인하고 게시한 학습 글</h2><p class="learning-intro">새 글이 위에 추가되고, 지난 학습 글도 삭제하지 않고 계속 보관합니다.</p></div><div id="news-feed" class="news-feed"><p class="muted">게시된 학습 글을 불러오는 중입니다.</p></div>';
+feed.innerHTML = '<div class="section-heading"><p class="eyebrow">PUBLISHED ARCHIVE</p><h2 id="latest-title">지난 글 모아보기</h2><p class="learning-intro">달력에서 날짜를 골라 그날 게시한 글을 볼 수 있습니다.</p></div><div id="news-feed" class="news-feed"><p class="muted">게시된 학습 글을 불러오는 중입니다.</p></div>';
 const learning = document.querySelector('.learning');
 if (learning) learning.before(feed);
 
@@ -209,8 +209,8 @@ Promise.all([
       const title = learning.querySelector('#learning-title');
       const intro = learning.querySelector('.learning-intro');
       const firstLesson = learning.querySelector('.lesson-card');
-      if (title) title.textContent = '날짜별 학습 노트';
-      if (intro) intro.textContent = '소식을 읽고 끝내지 않도록, 날짜별로 개념을 이해하고 작은 기능으로 연습하는 순서까지 정리했습니다.';
+      if (title) title.textContent = '개발 학습 노트';
+      if (intro) intro.textContent = '소식을 읽고 끝내지 않도록, 개념을 이해하고 작은 기능으로 연습하는 순서까지 정리했습니다.';
       if (firstLesson && !learning.querySelector('.learning-day-heading')) {
         const heading = document.createElement('div');
         heading.className = 'learning-day-heading';
