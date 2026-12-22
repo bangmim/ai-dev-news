@@ -8,7 +8,7 @@ categories: ["경제·산업", "해외주식", "국내주식", "대한민국 주
 learning_goal: "오늘 확인된 시장·경제·사회 이슈를 사실과 해석으로 구분해 읽는 연습을 합니다."
 reading_time: 10
 importance: "high"
-source_name: "한국은행·AP·전자신문·파이낸셜뉴스·연합뉴스"
+source_name: "한국은행·AP·전자신문·파이낸셜뉴스"
 source_url: "https://www.bok.or.kr/portal/bbs/B0000502/view.do?depth=201150&menuNo=201265&nttId=11067101"
 tags: [팩트 뉴스, 경제 학습, 미국 증시, 국내 증시, 한국 주요 이슈]
 status: "verified"
@@ -76,7 +76,7 @@ AI 관련 기업에 대한 기대가 증시를 밀어 올렸지만, 금리와 �
 
 한국전력은 12월 21일 내년 1분기 연료비 조정단가를 `+5원`으로 유지한다고 밝혔습니다. 다른 요금 항목도 조정 발표가 없어 1분기 전기요금은 동결된다고 보도됐습니다. 전기요금은 가계와 기업의 비용에 영향을 주는 생활·경제 이슈입니다. [파이낸셜뉴스 보도](https://www.fnnews.com/news/202612210836350436)
 
-또한 조희대 대법원장 탄핵소추와 관련해 헌법재판소의 절차와 대법원 권한대행 문제 등이 주요 뉴스로 다뤄지고 있습니다. 국회의 탄핵소추와 헌법재판소의 최종 판단은 서로 다른 단계이므로, 현재 보도만으로 파면이 확정됐다고 해석하면 안 됩니다. [연합뉴스 관련 보도](https://www.yna.co.kr/amp/view/AKR20261220033100011)
+헌법재판소는 12월 21일 재판관회의에서 조희대 대법원장 탄핵심판의 진행 방향을 논의했고, 첫 변론준비기일을 29일 오후 3시에 열 예정입니다. 조 대법원장 측은 탄핵소추 자체가 무효라는 답변서를 냈습니다. 대법원은 천대엽 대법원장 권한대행 체제로 운영되고 있습니다. 국회의 탄핵소추와 헌법재판소의 최종 판단은 서로 다른 단계이므로, 아직 파면 여부는 정해지지 않았습니다. [파이낸셜뉴스 보도](https://www.fnnews.com/news/202612211745031760)
 
 ## AI 소식 확인 결과
 
@@ -143,7 +143,7 @@ AI·반도체 기대감 → 관련 주식 상승 가능성
 - [AP: 미국 주요 지수 12월 21일 마감](https://finance.yahoo.com/markets/world-indices/articles/major-us-stock-indexes-fared-211854375.html)
 - [전자신문: 코스피 12월 21일 마감](https://www.etnews.com/20261221000340)
 - [파이낸셜뉴스: 내년 1분기 전기요금 동결](https://www.fnnews.com/news/202612210836350436)
-- [연합뉴스: 국내 사법 이슈 관련 보도](https://www.yna.co.kr/amp/view/AKR20261220033100011)
+- [파이낸셜뉴스: 대법원장 탄핵심판 진행 상황](https://www.fnnews.com/news/202612211745031760)
 - [OpenAI API 변경 기록](https://developers.openai.com/api/docs/changelog)
 - [OpenAI 공식 뉴스 RSS](https://openai.com/news/rss.xml)
 - [Expo 공식 블로그](https://expo.dev/blog)

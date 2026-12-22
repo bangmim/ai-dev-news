@@ -64,6 +64,22 @@ const categoryMeta = {
   'Android·iOS': { icon: 'OS', tone: 'green', description: '모바일 플랫폼과 앱 생태계' }
 };
 
+// 여러 분야를 묶은 글은 분야별 요약(highlights)마다 원문 링크를 따로 보여 준다.
+const createSourceLinks = (article) => {
+  const entries = article.highlights?.length ? article.highlights : [article];
+  return entries.filter((entry) => /^https?:\/\//.test(entry.sourceUrl || '')).map((entry) => {
+    const source = document.createElement('a');
+    source.className = 'source-link';
+    source.href = entry.sourceUrl;
+    source.target = '_blank';
+    source.rel = 'noopener noreferrer';
+    const label = entry === article ? `${entry.sourceName || '원문'} 사이트로 이동` : `${entry.title} · ${entry.sourceName}`;
+    source.textContent = `${label} ↗`;
+    source.setAttribute('aria-label', `${label} (새 탭)`);
+    return source;
+  });
+};
+
 const categoryForArticle = (article) => {
   const values = Array.isArray(article.categories) && article.categories.length ? article.categories : [article.category];
   const inferred = new Set(values.filter(Boolean));
@@ -83,7 +99,10 @@ const renderCategoryNews = (newsItems, articles, notice = '') => {
   const grouped = new Map(Object.keys(categoryMeta).map((category) => [category, []]));
   newsItems.forEach((item) => categoryForArticle(item).forEach((category) => grouped.get(category).push(item)));
   const covered = new Set([...grouped].filter(([, items]) => items.length).map(([category]) => category));
-  articles.forEach((article) => categoryForArticle(article).filter((category) => !covered.has(category)).forEach((category) => grouped.get(category).push(article)));
+  const entries = articles.flatMap((article) => article.highlights?.length
+    ? article.highlights.map((highlight) => ({ ...highlight, date: article.date }))
+    : [article]);
+  entries.forEach((article) => categoryForArticle(article).filter((category) => !covered.has(category)).forEach((category) => grouped.get(category).push(article)));
   categoryList.replaceChildren();
   if (notice) {
     const note = document.createElement('p');
@@ -122,16 +141,7 @@ const renderCategoryNews = (newsItems, articles, notice = '') => {
         summary.textContent = article.summary;
         card.append(summary);
       }
-      if (typeof article.sourceUrl === 'string' && /^https?:\/\//.test(article.sourceUrl)) {
-        const source = document.createElement('a');
-        source.className = 'source-link';
-        source.href = article.sourceUrl;
-        source.target = '_blank';
-        source.rel = 'noopener noreferrer';
-        source.textContent = `${article.sourceName || '원문'} 사이트로 이동 ↗`;
-        source.setAttribute('aria-label', `${article.sourceName || '원문'} 사이트로 이동 (새 탭)`);
-        card.append(source);
-      }
+      card.append(...createSourceLinks(article));
       grid.append(card);
     });
     section.append(heading, grid);
@@ -173,16 +183,7 @@ const renderSummary = (articles) => {
       detail.append(detailTitle, detailText);
       card.append(detail);
     }
-    if (typeof article.sourceUrl === 'string' && /^https:\/\//.test(article.sourceUrl)) {
-      const source = document.createElement('a');
-      source.className = 'source-link';
-      source.href = article.sourceUrl;
-      source.target = '_blank';
-      source.rel = 'noopener noreferrer';
-      source.textContent = `${article.sourceName || '원문'} 사이트로 이동 ↗`;
-      source.setAttribute('aria-label', `${source.textContent} (새 탭)`);
-      card.append(source);
-    }
+    card.append(...createSourceLinks(article));
     summaryGrid.append(card);
   });
 };
@@ -258,16 +259,7 @@ Promise.all([
           const title = document.createElement('h4');
           title.textContent = article.title || '제목 없음';
           card.append(meta, title);
-          if (typeof article.sourceUrl === 'string' && /^https:\/\//.test(article.sourceUrl)) {
-            const source = document.createElement('a');
-            source.className = 'source-link';
-            source.href = article.sourceUrl;
-            source.target = '_blank';
-            source.rel = 'noopener noreferrer';
-            source.textContent = `${article.sourceName || '원문'} 사이트로 이동 ↗`;
-            source.setAttribute('aria-label', `${source.textContent} (새 탭)`);
-            card.append(source);
-          }
+          card.append(...createSourceLinks(article));
           grid.append(card);
         }
         day.append(heading, grid);
