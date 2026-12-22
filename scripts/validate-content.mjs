@@ -33,6 +33,14 @@ for (const file of files) {
   if (!entry) { errors.push(`${file}: content/index.json 에 없음`); continue; }
   const text = await readFile(new URL(file, dir), 'utf8');
   if (entry.sourceUrl !== text.match(/^source_url:\s*["'](.+?)["']$/m)?.[1]) errors.push(`${file}: index.json 의 sourceUrl 이 다름`);
+  const highlights = entry.highlights ?? [];
+  for (const item of highlights) {
+    if (!item.category || !item.title || !item.summary || !item.sourceName) errors.push(`${file}: highlights 필수값 없음`);
+    if (!/^https?:\/\//.test(item.sourceUrl ?? '') || !text.includes(`(${item.sourceUrl})`)) errors.push(`${file}: highlights 출처가 본문에 없음 (${item.title})`);
+  }
+  // 한 글을 여러 뉴스 분야에 넣을 때는 같은 카드가 반복되지 않게 분야별 요약이 있어야 한다.
+  const newsCategories = (entry.categories ?? []).filter((value) => ['대한민국 주요 이슈', '경제·산업', '국내주식', '해외주식'].includes(value));
+  if (newsCategories.length > 1) for (const value of newsCategories) if (!highlights.some((item) => item.category === value)) errors.push(`${file}: ${value} 요약이 highlights 에 없음`);
   const listed = text.match(/^categories:\s*(\[.*\])$/m)?.[1];
   if (listed && JSON.stringify(entry.categories) !== JSON.stringify(JSON.parse(listed))) errors.push(`${file}: index.json 의 categories 가 다름`);
 }
