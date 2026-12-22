@@ -21,7 +21,8 @@ const check = async (url) => {
     if (attempt) await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
     try {
       let response = await request(url, 'HEAD');
-      if (response.status === 405 || response.status === 403) response = await request(url, 'GET');
+      // HEAD 를 지원하지 않는 사이트가 있어 실패하면 GET 으로 확인한다.
+      if (!response.ok) response = await request(url, 'GET');
       if (response.ok) return;
       failure = `${response.status} ${url}`;
       if (response.status < 500) break;
