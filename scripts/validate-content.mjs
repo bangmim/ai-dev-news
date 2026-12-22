@@ -27,5 +27,15 @@ for (const file of files) {
   if (/api[_-]?key|sk-[A-Za-z0-9]{20,}|BEGIN PRIVATE KEY/i.test(text)) errors.push(`${file}: possible secret detected`);
 }
 
+const index = JSON.parse(await readFile(new URL('../content/index.json', import.meta.url), 'utf8'));
+for (const file of files) {
+  const entry = index.find((item) => item.markdownUrl === `content/updates/${file}`);
+  if (!entry) { errors.push(`${file}: content/index.json 에 없음`); continue; }
+  const text = await readFile(new URL(file, dir), 'utf8');
+  if (entry.sourceUrl !== text.match(/^source_url:\s*["'](.+?)["']$/m)?.[1]) errors.push(`${file}: index.json 의 sourceUrl 이 다름`);
+  const listed = text.match(/^categories:\s*(\[.*\])$/m)?.[1];
+  if (listed && JSON.stringify(entry.categories) !== JSON.stringify(JSON.parse(listed))) errors.push(`${file}: index.json 의 categories 가 다름`);
+}
+
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 console.log(`Validated ${files.length} Markdown article(s).`);

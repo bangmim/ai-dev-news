@@ -9,7 +9,7 @@ learning_goal: "AI 에이전트의 작업 결과를 자동 평가하고 한 번 
 reading_time: 8
 importance: "high"
 source_name: "OpenAI Developers 공식 변경 기록"
-source_url: "https://developers.openai.com/api/docs/changelog"
+source_url: "https://developers.openai.com/api/docs/guides/agents-api/sessions/outcomes"
 tags: [Agents API, evaluator, 코딩 에이전트, 테스트 자동화, 검수]
 status: "verified"
 source_type: "official"
@@ -90,5 +90,6 @@ Linkting의 날짜별 뉴스 화면을 예로 들면 다음과 같은 평가 조
 
 ## 출처
 
+- [OpenAI 공식 가이드: Outcome 설정](https://developers.openai.com/api/docs/guides/agents-api/sessions/outcomes)
 - [OpenAI API 변경 기록](https://developers.openai.com/api/docs/changelog)
 

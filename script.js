@@ -18,13 +18,14 @@ const feed = document.createElement('section');
 feed.id = 'latest-updates';
 feed.className = 'latest-updates shell';
 feed.setAttribute('aria-labelledby', 'latest-title');
-feed.innerHTML = '<div class="section-heading"><p class="eyebrow">PUBLISHED ARCHIVE</p><h2 id="latest-title">자동 업데이트된 학습 글</h2><p class="learning-intro">새 글이 위에 추가되고, 지난 학습 글도 삭제하지 않고 계속 보관합니다.</p></div><div id="news-feed" class="news-feed"><p class="muted">게시된 학습 글을 불러오는 중입니다.</p></div>';
+feed.innerHTML = '<div class="section-heading"><p class="eyebrow">PUBLISHED ARCHIVE</p><h2 id="latest-title">확인하고 게시한 학습 글</h2><p class="learning-intro">새 글이 위에 추가되고, 지난 학습 글도 삭제하지 않고 계속 보관합니다.</p></div><div id="news-feed" class="news-feed"><p class="muted">게시된 학습 글을 불러오는 중입니다.</p></div>';
 const learning = document.querySelector('.learning');
 if (learning) learning.before(feed);
 
 const newsFeed = feed.querySelector('#news-feed');
 const latestDate = document.querySelector('#latest-date');
 const summaryGrid = document.querySelector('.summary-grid');
+const categoryList = document.querySelector('#category-list');
 const formatDate = (value) => {
   const [year, month, day] = String(value || '').split('-');
   return year && month && day ? `${year}. ${month}. ${day}` : '';
@@ -52,6 +53,92 @@ const dateFromKey = (value) => {
   return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day ? date : null;
 };
 
+const categoryMeta = {
+  '대한민국 주요 이슈': { icon: 'KR', tone: 'blue', description: '국내 정책·사회·사법·생활 이슈' },
+  '경제·산업': { icon: '₩', tone: 'orange', description: '금리·물가·산업·경제 흐름' },
+  '국내주식': { icon: 'K', tone: 'green', description: '코스피·코스닥과 국내 업종' },
+  '해외주식': { icon: 'US', tone: 'purple', description: '해외 지수와 주요 기업' },
+  'AI 소식': { icon: 'AI', tone: 'blue', description: 'AI 모델·서비스·산업 변화' },
+  '프론트엔드': { icon: '</>', tone: 'orange', description: '웹 인터페이스와 React 생태계' },
+  'React Native·Expo': { icon: 'RN', tone: 'purple', description: '크로스플랫폼 앱 개발' },
+  'Android·iOS': { icon: 'OS', tone: 'green', description: '모바일 플랫폼과 앱 생태계' }
+};
+
+const categoryForArticle = (article) => {
+  const values = Array.isArray(article.categories) && article.categories.length ? article.categories : [article.category];
+  const inferred = new Set(values.filter(Boolean));
+  const category = String(article.category || '');
+  if (category.includes('Android')) inferred.add('Android·iOS');
+  if (category.includes('React Native') || category.includes('Expo')) inferred.add('React Native·Expo');
+  if (category.includes('AI')) inferred.add('AI 소식');
+  if (category.includes('경제')) inferred.add('경제·산업');
+  if (category.includes('주식')) inferred.add(category.includes('해외') ? '해외주식' : '국내주식');
+  if (category.includes('대한민국')) inferred.add('대한민국 주요 이슈');
+  return [...inferred].filter((value) => categoryMeta[value]);
+};
+
+// 분야마다 RSS 소식이 있으면 그것을, 없으면 승인해 게시한 글을 보여 준다.
+const renderCategoryNews = (newsItems, articles, notice = '') => {
+  if (!categoryList) return;
+  const grouped = new Map(Object.keys(categoryMeta).map((category) => [category, []]));
+  newsItems.forEach((item) => categoryForArticle(item).forEach((category) => grouped.get(category).push(item)));
+  const covered = new Set([...grouped].filter(([, items]) => items.length).map(([category]) => category));
+  articles.forEach((article) => categoryForArticle(article).filter((category) => !covered.has(category)).forEach((category) => grouped.get(category).push(article)));
+  categoryList.replaceChildren();
+  if (notice) {
+    const note = document.createElement('p');
+    note.className = 'muted category-source-note';
+    note.textContent = notice;
+    categoryList.append(note);
+  }
+  const visibleCategories = [...grouped.entries()].filter(([, items]) => items.length);
+  if (!visibleCategories.length) {
+    categoryList.innerHTML = '<p class="muted">새로운 카테고리 글이 없습니다.</p>';
+    return;
+  }
+  visibleCategories.forEach(([category, rawItems]) => {
+    const items = [...rawItems].sort((a, b) => String(b.publishedAt || b.date || '').localeCompare(String(a.publishedAt || a.date || '')));
+    const meta = categoryMeta[category];
+    const section = document.createElement('section');
+    section.className = 'category-news';
+    const heading = document.createElement('div');
+    heading.className = 'category-news-heading';
+    heading.innerHTML = `<div class="category-heading-label"><span class="category-icon ${meta.tone}"></span><div><h3>${category}</h3><p>${meta.description}</p></div></div><span class="category-count">전체 ${items.length}개 · 최신 ${Math.min(items.length, 4)}개 표시</span>`;
+    heading.querySelector('.category-icon').textContent = meta.icon;
+    const grid = document.createElement('div');
+    grid.className = 'category-news-grid';
+    items.slice(0, 4).forEach((article) => {
+      const card = document.createElement('article');
+      card.className = 'category-news-card';
+      const metaLine = document.createElement('p');
+      metaLine.className = 'category-news-meta';
+      metaLine.textContent = `${formatDate(article.date)} · ${article.feed ? '공식 RSS' : '확인하고 게시한 글'}`;
+      const title = document.createElement('h4');
+      title.textContent = article.title || '제목 없음';
+      card.append(metaLine, title);
+      if (article.summary) {
+        const summary = document.createElement('p');
+        summary.className = 'category-news-summary';
+        summary.textContent = article.summary;
+        card.append(summary);
+      }
+      if (typeof article.sourceUrl === 'string' && /^https?:\/\//.test(article.sourceUrl)) {
+        const source = document.createElement('a');
+        source.className = 'source-link';
+        source.href = article.sourceUrl;
+        source.target = '_blank';
+        source.rel = 'noopener noreferrer';
+        source.textContent = `${article.sourceName || '원문'} 사이트로 이동 ↗`;
+        source.setAttribute('aria-label', `${article.sourceName || '원문'} 사이트로 이동 (새 탭)`);
+        card.append(source);
+      }
+      grid.append(card);
+    });
+    section.append(heading, grid);
+    categoryList.append(section);
+  });
+};
+
 const renderSummary = (articles) => {
   if (!summaryGrid || !articles.length) return;
   const latestArticleDate = articles[0]?.date;
@@ -77,9 +164,12 @@ const renderSummary = (articles) => {
     const detail = document.createElement('div');
     detail.className = 'insight-detail';
     const detailTitle = document.createElement('strong');
-    detailTitle.textContent = '개발자에게 중요한 이유';
+    const developerArticle = /AI|개발|프론트엔드|React|Android|Expo|iOS/i.test(article.category || '');
+    detailTitle.textContent = developerArticle ? '개발자에게 중요한 이유' : '핵심 의미';
     const detailText = document.createElement('p');
-    detailText.textContent = `${article.category || '이 분야'}의 최신 변화이므로, 현재 프로젝트의 의존성·배포·검증 흐름과 연결해 확인할 가치가 있습니다.`;
+    detailText.textContent = developerArticle
+      ? `${article.category || '이 분야'}의 최신 변화이므로, 현재 프로젝트의 의존성·배포·검증 흐름과 연결해 확인할 가치가 있습니다.`
+      : '기사에서 확인된 사실과 현재 상황을 중심으로 읽어보면 됩니다.';
     detail.append(detailTitle, detailText);
     card.append(number, category, title, summary, detail);
     if (typeof article.sourceUrl === 'string' && /^https:\/\//.test(article.sourceUrl)) {
@@ -96,12 +186,23 @@ const renderSummary = (articles) => {
   });
 };
 
-fetch('content/index.json')
-  .then((response) => response.ok ? response.json() : Promise.reject(new Error('feed unavailable')))
-  .then((articles) => {
+const loadJson = (url, fallback = []) => fetch(url)
+  .then((response) => response.ok ? response.json() : Promise.reject(new Error(`${url} unavailable`)))
+  .catch(() => fallback);
+
+Promise.all([
+  loadJson('content/index.json', null),
+  loadJson('content/news.json', null)
+])
+  .then(([articles, news]) => {
     if (!Array.isArray(articles)) throw new Error('invalid feed');
     if (latestDate && articles[0]?.date) latestDate.textContent = formatDate(articles[0].date);
     renderSummary(articles);
+    const newsItems = Array.isArray(news?.items) ? news.items : [];
+    const checkedAt = new Date(news?.fetchedAt || '');
+    renderCategoryNews(newsItems, articles, newsItems.length && !Number.isNaN(checkedAt.getTime())
+      ? `개발 소식은 공식 RSS의 제목과 원문 링크입니다. 마지막 확인: ${checkedAt.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'medium', timeStyle: 'short' })}`
+      : '공식 RSS 소식을 불러오지 못해 확인하고 게시한 글만 표시합니다.');
     if (learning) {
       const title = learning.querySelector('#learning-title');
       const intro = learning.querySelector('.learning-intro');
@@ -239,5 +340,6 @@ fetch('content/index.json')
   })
   .catch(() => {
     newsFeed.innerHTML = '<p class="muted">학습 글을 잠시 불러오지 못했습니다.</p>';
+    if (categoryList) categoryList.innerHTML = '<p class="muted" role="status">뉴스 카테고리를 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.</p>';
     calendar.remove();
   });

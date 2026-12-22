@@ -69,22 +69,9 @@
       <section id="categories" class="updates" aria-labelledby="updates-title">
         <div class="section-heading row-heading">
           <div><p class="eyebrow">CURATED UPDATES</p><h2 id="updates-title">분야별 업데이트</h2></div>
-          <p class="muted">모든 분야를 매일 확인하고, 새 소식이 있는 분야만 표시합니다.</p>
+          <p class="muted">개발 소식은 공식 RSS에서 자동으로 모으고, 경제·국내 이슈는 확인하고 게시한 글만 표시합니다.</p>
         </div>
-        <div class="category-list">
-          <details class="category" open>
-            <summary><span class="category-icon blue">&lt;/&gt;</span><span><strong>프론트엔드 · React</strong><small>AI와 사람이 함께 쓰는 인터페이스</small></span><span class="chevron" aria-hidden="true">⌄</span></summary>
-            <div class="category-body"><p>AI 기능이 들어간 제품에서는 결과 화면보다 작업 상태, 불확실성, 승인과 재시도 흐름을 설계하는 능력이 중요해집니다.</p><ul><li>추천 스킬: 스트리밍 응답, optimistic UI, 에러 복구</li><li>확인 포인트: AI가 틀렸을 때 사용자가 쉽게 수정할 수 있는가</li><li>프로젝트 적용: 퍼즐 결과 공유 전 미리보기·취소 상태 추가</li></ul><a class="source-link" href="https://openai.com/careers/frontend-software-engineer-codex-app-san-francisco/" target="_blank" rel="noopener noreferrer">사이트로 이동 <span aria-hidden="true">↗</span></a></div>
-          </details>
-          <details class="category" open>
-            <summary><span class="category-icon purple">RN</span><span><strong>React Native · Expo</strong><small>공통 코드와 네이티브 경계 관리</small></span><span class="chevron" aria-hidden="true">⌄</span></summary>
-            <div class="category-body"><p>Expo 앱은 공통 화면을 빠르게 만들 수 있지만, AI·광고·결제·AppFunctions 같은 기능은 네이티브 모듈과 플랫폼별 검증이 핵심입니다.</p><ul><li>추천 스킬: config plugin, native module 경계, EAS profile 분리</li><li>확인 포인트: Web·Android에서 같은 기능이 다르게 실패하지 않는가</li><li>프로젝트 적용: AI 기능은 공통 서비스 인터페이스 뒤에 두고 플랫폼 구현을 분리</li></ul><a class="source-link" href="https://docs.expo.dev/" target="_blank" rel="noopener noreferrer">사이트로 이동 <span aria-hidden="true">↗</span></a></div>
-          </details>
-          <details class="category" open>
-            <summary><span class="category-icon green">AI</span><span><strong>Android · 모바일 AI</strong><small>앱 기능을 에이전트에 연결하기</small></span><span class="chevron" aria-hidden="true">⌄</span></summary>
-            <div class="category-body"><p>앱의 모든 데이터를 공개하는 대신, 사용자가 승인할 수 있는 작은 기능 단위로 AI 연결 지점을 설계하는 것이 안전한 출발점입니다.</p><ul><li>추천 스킬: function calling, 권한 모델, 감사 로그</li><li>확인 포인트: 결제·삭제·공유 같은 민감한 행동 전에 확인을 받는가</li><li>프로젝트 적용: 퍼즐 기록 조회와 공유 링크 생성을 별도 액션으로 정의</li></ul><a class="source-link" href="https://developer.android.com/blog/posts/build-intelligent-android-apps-integrate-into-android-s-intelligence-system-using-app-functions?hl=en" target="_blank" rel="noopener noreferrer">사이트로 이동 <span aria-hidden="true">↗</span></a></div>
-          </details>
-        </div>
+      <div class="category-list" id="category-list" aria-live="polite"><p class="muted">게시된 글을 카테고리별로 불러오는 중입니다.</p></div>
       </section>
 
       <section id="practice" class="practice" aria-labelledby="practice-title">
