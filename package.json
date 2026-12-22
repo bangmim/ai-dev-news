@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "node server.mjs",
     "validate:content": "node scripts/validate-content.mjs",
-    "validate:links": "node scripts/validate-links.mjs"
+    "validate:links": "node scripts/validate-links.mjs",
+    "news:dry-run": "node scripts/fetch-naver-news.mjs --dry-run",
+    "news:validate": "node scripts/validate-news.mjs"
   }
 }

@@ -58,3 +58,29 @@ git diff --check
 `main`에 머지되면 `pages.yml`이 정적 사이트를 배포합니다. 배포 workflow는 사이트와 `content/index.json`의 응답 상태도 확인합니다.
 
 이 구조에서는 저장소에 `OPENAI_API_KEY`를 등록할 필요가 없습니다. 글 작성은 Codex 대화에서 진행하고, GitHub Actions는 Pages 배포와 품질 검사만 담당합니다.
+## 네이버 뉴스 자동 수집
+
+뉴스 카테고리 영역은 네이버 뉴스 검색 API의 결과를 사용합니다. 네이버 뉴스 HTML을 직접 크롤링하지 않고, GitHub Actions가 정해진 시간에 공식 API를 호출해 `content/news.json`을 갱신합니다.
+
+- 실행 시간: 한국시간 08:30, 12:30, 17:00(단, GitHub Actions 스케줄은 지연될 수 있음)
+- 카테고리: 국내 주요 이슈, 경제·산업, 국내주식, 해외주식, AI, 프론트엔드, React Native·Expo, Android·iOS
+- 표시 방식: 카테고리별 최신 4개
+- 중복 처리: 원문 URL의 추적 파라미터를 제거한 canonical URL 기준으로 중복 제거
+- 원문 표시: 언론사 원문 링크와 네이버 검색 링크를 구분해 보존
+- 뉴스 결과: 최신 검색 결과 스냅샷만 `content/news.json`에 저장
+- 기존 학습 글: `content/index.json`과 `content/updates/*.md`에 계속 누적하며 삭제하지 않음
+
+### 필요한 GitHub Secrets
+
+저장소 설정의 `Settings → Secrets and variables → Actions`에 다음 두 값을 추가해야 합니다.
+
+- `NAVER_CLIENT_ID`
+- `NAVER_CLIENT_SECRET`
+
+키는 브라우저 코드에 넣지 않습니다. GitHub Actions에서만 사용하고, 결과물에는 키를 저장하지 않습니다. 키가 없으면 워크플로는 기존 뉴스 데이터를 유지한 채 건너뜁니다.
+
+로컬에서는 `npm run news:dry-run`으로 API 응답을 파일에 쓰지 않고 수집 결과만 확인할 수 있으며, `npm run news:validate`로 저장된 뉴스 JSON의 필수값·HTTPS 링크·중복 ID를 검사할 수 있습니다.
+
+### 주의
+
+네이버 검색 API 결과는 사이트에서 `네이버 뉴스 검색 결과`로 명확히 표시하며, 원문 전체를 복사하거나 AI 학습 글로 자동 변환하지 않습니다. 기사 원문을 확인해 별도 학습 글을 작성할 때에는 기존 Markdown 작성·검증 절차를 따릅니다.
