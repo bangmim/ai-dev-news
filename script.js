@@ -161,17 +161,18 @@ const renderSummary = (articles) => {
     title.textContent = article.title || '제목 없음';
     const summary = document.createElement('p');
     summary.textContent = article.summary || '새로운 개발 소식을 확인해 보세요.';
-    const detail = document.createElement('div');
-    detail.className = 'insight-detail';
-    const detailTitle = document.createElement('strong');
-    const developerArticle = /AI|개발|프론트엔드|React|Android|Expo|iOS/i.test(article.category || '');
-    detailTitle.textContent = developerArticle ? '개발자에게 중요한 이유' : '핵심 의미';
-    const detailText = document.createElement('p');
-    detailText.textContent = developerArticle
-      ? `${article.category || '이 분야'}의 최신 변화이므로, 현재 프로젝트의 의존성·배포·검증 흐름과 연결해 확인할 가치가 있습니다.`
-      : '기사에서 확인된 사실과 현재 상황을 중심으로 읽어보면 됩니다.';
-    detail.append(detailTitle, detailText);
-    card.append(number, category, title, summary, detail);
+    card.append(number, category, title, summary);
+    // 개발자 관점 설명은 AI 소식에만 붙인다.
+    if ([article.category, ...(article.categories || [])].some((value) => /AI/.test(value || ''))) {
+      const detail = document.createElement('div');
+      detail.className = 'insight-detail';
+      const detailTitle = document.createElement('strong');
+      detailTitle.textContent = '개발자에게 중요한 이유';
+      const detailText = document.createElement('p');
+      detailText.textContent = `${article.category || '이 분야'}의 최신 변화이므로, 현재 프로젝트의 의존성·배포·검증 흐름과 연결해 확인할 가치가 있습니다.`;
+      detail.append(detailTitle, detailText);
+      card.append(detail);
+    }
     if (typeof article.sourceUrl === 'string' && /^https:\/\//.test(article.sourceUrl)) {
       const source = document.createElement('a');
       source.className = 'source-link';
