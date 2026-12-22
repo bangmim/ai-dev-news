@@ -10,7 +10,7 @@
       {"category": "대한민국 주요 이슈", "title": "헌재, 대법원장 탄핵심판 첫 변론준비기일 29일 진행", "summary": "헌법재판소는 21일 재판관회의에서 조희대 대법원장 탄핵심판의 진행 방향을 논의했습니다. 조 대법원장 측은 탄핵소추가 무효라는 답변서를 냈고, 최종 판단은 아직 나오지 않았습니다.", "sourceName": "파이낸셜뉴스", "sourceUrl": "https://www.fnnews.com/news/202612211745031760"},
       {"category": "대한민국 주요 이슈", "title": "내년 1분기 전기요금 동결", "summary": "한국전력은 21일 내년 1분기 연료비 조정단가를 kWh당 +5원으로 유지한다고 밝혔습니다. 다른 요금 항목도 조정 발표가 없습니다.", "sourceName": "파이낸셜뉴스", "sourceUrl": "https://www.fnnews.com/news/202612210836350436"},
       {"category": "경제·산업", "title": "한국은행, 올해 3.9%·내년 4.1% 성장 전망", "summary": "11월 경제전망에서 소비자물가 상승률은 올해 2.7%, 내년 2.4%로 내다봤습니다. 확정된 결과가 아닌 전망치입니다.", "sourceName": "한국은행", "sourceUrl": "https://www.bok.or.kr/portal/bbs/B0000502/view.do?depth=201150&menuNo=201265&nttId=11067101"},
-      {"category": "국내주식", "title": "코스피 2.72% 오른 5,290.34 마감", "summary": "21일 코스닥은 1.64% 오른 759.19에 마감했습니다. 기관 매수와 반도체 대형주 강세로 삼성전자는 4.21%, SK하이닉스는 1.80% 올랐습니다.", "sourceName": "전자신문", "sourceUrl": "https://www.etnews.com/20261221000340"},
+      {"category": "국내주식", "title": "코스피 2.72% 오른 5,290.34 마감", "summary": "21일 코스닥은 1.64% 오른 759.19에 마감했습니다. 기관이 1조 원 넘게 순매수했고 삼성전자는 4.21%, SK하이닉스는 1.80% 올랐습니다.", "sourceName": "디지털투데이", "sourceUrl": "https://www.digitaltoday.co.kr/news/articleView.html?idxno=724238"},
       {"category": "해외주식", "title": "S&P 500 0.7% 상승, 4거래일 연속 올라", "summary": "21일 S&P 500은 7,349.16에 마감했습니다. 다우지수와 나스닥지수는 각각 0.5% 올랐습니다.", "sourceName": "AP(야후 파이낸스)", "sourceUrl": "https://finance.yahoo.com/markets/world-indices/articles/major-us-stock-indexes-fared-211854375.html"}
     ],
     "terms": [
@@ -18,7 +18,7 @@
       {"english": "KOSPI", "pronunciation": "코스피", "meaning": "한국거래소 유가증권시장의 대표 주가지수"},
       {"english": "Impeachment", "pronunciation": "임피치먼트", "meaning": "고위 공직자의 헌법·법률 위반 책임을 묻는 절차"}
     ],
-    "sourceName": "한국은행·AP·전자신문·파이낸셜뉴스",
+    "sourceName": "한국은행·AP·디지털투데이·파이낸셜뉴스",
     "sourceUrl": "https://www.bok.or.kr/portal/bbs/B0000502/view.do?depth=201150&menuNo=201265&nttId=11067101",
     "markdownUrl": "content/updates/2026-12-22-fact-news-economy-stocks-korea.md"
   },
