@@ -1,5 +1,20 @@
 [
   {
+    "title": "2026년 12월 22일 팩트 뉴스: 미국·한국 증시와 국내 주요 이슈",
+    "date": "2026-12-22",
+    "category": "경제·주식·대한민국 주요 이슈",
+    "importance": "high",
+    "summary": "확인된 공식 자료와 신뢰할 만한 보도를 바탕으로 미국·한국 증시 흐름, 한국은행 전망, 전기요금 동결, 대법원장 탄핵소추 관련 절차를 사실과 해석으로 나눠 정리합니다.",
+    "terms": [
+      {"english": "Inflation", "pronunciation": "인플레이션", "meaning": "물가가 전반적으로 오르는 현상"},
+      {"english": "KOSPI", "pronunciation": "코스피", "meaning": "한국거래소 유가증권시장의 대표 주가지수"},
+      {"english": "Impeachment", "pronunciation": "임피치먼트", "meaning": "고위 공직자의 헌법·법률 위반 책임을 묻는 절차"}
+    ],
+    "sourceName": "한국은행·AP·SBS·연합뉴스",
+    "sourceUrl": "https://www.bok.or.kr/portal/bbs/B0000502/view.do?depth=201150&menuNo=201265&nttId=11067101",
+    "markdownUrl": "content/updates/2026-12-22-fact-news-economy-stocks-korea.md"
+  },
+  {
     "title": "Expo CI에 AI 모바일 테스트를 연결합니다: 코드 변경마다 출시 전 검증",
     "date": "2026-12-17",
     "category": "React Native·Expo",
