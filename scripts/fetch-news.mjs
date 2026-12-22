@@ -1,5 +1,5 @@
-import { writeFile } from 'node:fs/promises';
-import { feeds, mergeItems, parseFeed, validateNews } from './news-feed.mjs';
+import { readFile, writeFile } from 'node:fs/promises';
+import { applyKorean, feeds, mergeItems, parseFeed, validateNews } from './news-feed.mjs';
 
 const outputPath = new URL('../content/news.json', import.meta.url);
 const dryRun = process.argv.includes('--dry-run');
@@ -36,13 +36,16 @@ if (failed.length && previousUrl) {
   catch (error) { console.log(`::warning::이전 목록을 읽지 못했습니다: ${error.message}`); }
 }
 const failedIds = new Set(failed.map((feed) => feed.id));
-const items = mergeItems([
+const korean = JSON.parse(await readFile(new URL('../content/news-ko.json', import.meta.url), 'utf8'));
+const items = applyKorean(mergeItems([
   ...results.flatMap((result) => result.status === 'fulfilled' ? result.value : []),
   ...(previous?.items ?? []).filter((item) => failedIds.has(item.feed))
-]);
+]), korean);
 // 새로 받은 것이 하나도 없으면 「마지막 확인」 시각을 새것처럼 바꾸지 않는다.
 const fetchedAt = failed.length === feeds.length && previous ? previous.fetchedAt : new Date().toISOString();
 const data = validateNews({ fetchedAt, items });
-console.log(`개발 소식 ${items.length}개`);
+console.log(`개발 소식 ${items.length}개 · 한국어 요약 ${items.filter((item) => item.korean).length}개`);
+const waiting = items.filter((item) => !item.korean).slice(0, 10);
+if (waiting.length) console.log(`한국어 요약이 없어 화면에 나오지 않는 최신 소식:\n${waiting.map((item) => `- ${item.date} ${item.title} ${item.sourceUrl}`).join('\n')}`);
 if (dryRun) console.log('dry-run: 파일을 쓰지 않았습니다.');
 else await writeFile(outputPath, `${JSON.stringify(data, null, 2)}\n`);

@@ -18,7 +18,7 @@ const feed = document.createElement('section');
 feed.id = 'latest-updates';
 feed.className = 'latest-updates shell';
 feed.setAttribute('aria-labelledby', 'latest-title');
-feed.innerHTML = '<div class="section-heading"><p class="eyebrow">PUBLISHED ARCHIVE</p><h2 id="latest-title">지난 글 모아보기</h2><p class="learning-intro">달력에서 날짜를 골라 그날 게시한 글을 볼 수 있습니다.</p></div><div id="news-feed" class="news-feed"><p class="muted">게시된 학습 글을 불러오는 중입니다.</p></div>';
+feed.innerHTML = '<div class="section-heading"><p class="eyebrow">PUBLISHED ARCHIVE</p><h2 id="latest-title">지난 글 모아보기</h2><p class="learning-intro">달력에서 날짜를 골라 그날의 소식을 분야별로 볼 수 있습니다.</p></div><div id="news-feed" class="news-feed"><p class="muted">게시된 학습 글을 불러오는 중입니다.</p></div>';
 const learning = document.querySelector('.learning');
 if (learning) learning.before(feed);
 
@@ -64,20 +64,38 @@ const categoryMeta = {
   'Android·iOS': { icon: 'OS', tone: 'green', description: '모바일 플랫폼과 앱 생태계' }
 };
 
-// 여러 분야를 묶은 글은 분야별 요약(highlights)마다 원문 링크를 따로 보여 준다.
-const createSourceLinks = (article) => {
-  const entries = article.highlights?.length ? article.highlights : [article];
-  return entries.filter((entry) => /^https?:\/\//.test(entry.sourceUrl || '')).map((entry) => {
-    const source = document.createElement('a');
-    source.className = 'source-link';
-    source.href = entry.sourceUrl;
-    source.target = '_blank';
-    source.rel = 'noopener noreferrer';
-    const label = entry === article ? `${entry.sourceName || '원문'} 사이트로 이동` : `${entry.title} · ${entry.sourceName}`;
-    source.textContent = `${label} ↗`;
-    source.setAttribute('aria-label', `${label} (새 탭)`);
-    return source;
+const createSourceLink = (article) => {
+  if (!/^https?:\/\//.test(article.sourceUrl || '')) return [];
+  const source = document.createElement('a');
+  source.className = 'source-link';
+  source.href = article.sourceUrl;
+  source.target = '_blank';
+  source.rel = 'noopener noreferrer';
+  const label = `${article.sourceName || '원문'} 사이트로 이동`;
+  source.textContent = `${label} ↗`;
+  source.setAttribute('aria-label', `${label} (새 탭)`);
+  return [source];
+};
+
+const categoryId = (category) => `category-${Object.keys(categoryMeta).indexOf(category) + 1}`;
+
+// 여러 분야를 묶은 글은 「분야 + 제목」 목록으로 보여 주고, 누르면 아래 분야로 이동한다.
+const createHeadlines = (highlights) => {
+  const list = document.createElement('ul');
+  list.className = 'headline-list';
+  highlights.forEach((highlight) => {
+    const item = document.createElement('li');
+    const anchor = document.createElement('a');
+    anchor.href = `#${categoryId(highlight.category)}`;
+    const category = document.createElement('span');
+    category.textContent = highlight.category;
+    const title = document.createElement('strong');
+    title.textContent = highlight.title;
+    anchor.append(category, title);
+    item.append(anchor);
+    list.append(item);
   });
+  return list;
 };
 
 const categoryForArticle = (article) => {
@@ -94,15 +112,56 @@ const categoryForArticle = (article) => {
 };
 
 // 분야마다 RSS 소식이 있으면 그것을, 없으면 승인해 게시한 글을 보여 준다.
+// 글 하나를 화면에 보일 소식 단위로 나눈다. 여러 분야를 묶은 글은 분야별 소식이 된다.
+const toEntries = (article) => article.highlights?.length
+  ? article.highlights.map((highlight) => ({ ...highlight, date: article.date }))
+  : [article];
+
+const newestFirst = (a, b) => String(b.publishedAt || b.date || '').localeCompare(String(a.publishedAt || a.date || ''));
+
+// 소식 카드 공통 틀. 분야별 업데이트와 지난 글이 함께 쓴다.
+const createNewsCard = (entry) => {
+  const card = document.createElement('article');
+  card.className = 'category-news-card';
+  const meta = document.createElement('p');
+  meta.className = 'category-news-meta';
+  meta.textContent = `${formatDate(entry.date)} · ${entry.feed ? '공식 발표 요약' : '확인하고 게시한 글'}`;
+  const title = document.createElement('h4');
+  title.textContent = entry.title || '제목 없음';
+  card.append(meta, title);
+  String(entry.summary || '').split('\n\n').filter(Boolean).forEach((text) => {
+    const summary = document.createElement('p');
+    summary.className = 'category-news-summary';
+    summary.textContent = text;
+    card.append(summary);
+  });
+  card.append(...createSourceLink(entry));
+  return card;
+};
+
+// 분야 제목 + 카드 묶음 공통 틀. limit 을 주면 최신 소식만 그만큼 보여 준다.
+const createCategorySection = (category, entries, limit = entries.length) => {
+  const meta = categoryMeta[category];
+  const visible = [...entries].sort(newestFirst).slice(0, limit);
+  const section = document.createElement('section');
+  section.className = 'category-news';
+  const heading = document.createElement('div');
+  heading.className = 'category-news-heading';
+  heading.innerHTML = `<div class="category-heading-label"><span class="category-icon ${meta.tone}"></span><div><h3>${category}</h3><p>${meta.description}</p></div></div><span class="category-count">${visible.length < entries.length ? `전체 ${entries.length}개 · 최신 ${visible.length}개 표시` : `${entries.length}개`}</span>`;
+  heading.querySelector('.category-icon').textContent = meta.icon;
+  const grid = document.createElement('div');
+  grid.className = 'category-news-grid';
+  grid.append(...visible.map(createNewsCard));
+  section.append(heading, grid);
+  return section;
+};
+
 const renderCategoryNews = (newsItems, articles, notice = '') => {
   if (!categoryList) return;
   const grouped = new Map(Object.keys(categoryMeta).map((category) => [category, []]));
   newsItems.forEach((item) => categoryForArticle(item).forEach((category) => grouped.get(category).push(item)));
   const covered = new Set([...grouped].filter(([, items]) => items.length).map(([category]) => category));
-  const entries = articles.flatMap((article) => article.highlights?.length
-    ? article.highlights.map((highlight) => ({ ...highlight, date: article.date }))
-    : [article]);
-  entries.forEach((article) => categoryForArticle(article).filter((category) => !covered.has(category)).forEach((category) => grouped.get(category).push(article)));
+  articles.flatMap(toEntries).forEach((entry) => categoryForArticle(entry).filter((category) => !covered.has(category)).forEach((category) => grouped.get(category).push(entry)));
   categoryList.replaceChildren();
   if (notice) {
     const note = document.createElement('p');
@@ -110,43 +169,29 @@ const renderCategoryNews = (newsItems, articles, notice = '') => {
     note.textContent = notice;
     categoryList.append(note);
   }
-  const visibleCategories = [...grouped.entries()].filter(([, items]) => items.length);
+  const visibleCategories = [...grouped].filter(([, items]) => items.length);
   if (!visibleCategories.length) {
     categoryList.innerHTML = '<p class="muted">새로운 카테고리 글이 없습니다.</p>';
     return;
   }
-  visibleCategories.forEach(([category, rawItems]) => {
-    const items = [...rawItems].sort((a, b) => String(b.publishedAt || b.date || '').localeCompare(String(a.publishedAt || a.date || '')));
-    const meta = categoryMeta[category];
-    const section = document.createElement('section');
-    section.className = 'category-news';
-    const heading = document.createElement('div');
-    heading.className = 'category-news-heading';
-    heading.innerHTML = `<div class="category-heading-label"><span class="category-icon ${meta.tone}"></span><div><h3>${category}</h3><p>${meta.description}</p></div></div><span class="category-count">전체 ${items.length}개 · 최신 ${Math.min(items.length, 4)}개 표시</span>`;
-    heading.querySelector('.category-icon').textContent = meta.icon;
-    const grid = document.createElement('div');
-    grid.className = 'category-news-grid';
-    items.slice(0, 4).forEach((article) => {
-      const card = document.createElement('article');
-      card.className = 'category-news-card';
-      const metaLine = document.createElement('p');
-      metaLine.className = 'category-news-meta';
-      metaLine.textContent = `${formatDate(article.date)} · ${article.feed ? '공식 RSS' : '확인하고 게시한 글'}`;
-      const title = document.createElement('h4');
-      title.textContent = article.title || '제목 없음';
-      card.append(metaLine, title);
-      if (article.summary) {
-        const summary = document.createElement('p');
-        summary.className = 'category-news-summary';
-        summary.textContent = article.summary;
-        card.append(summary);
-      }
-      card.append(...createSourceLinks(article));
-      grid.append(card);
-    });
-    section.append(heading, grid);
+  visibleCategories.forEach(([category, items]) => {
+    const section = createCategorySection(category, items, 4);
+    section.id = categoryId(category);
     categoryList.append(section);
   });
+};
+
+// 지난 글: 날짜 → 그날의 소식. 같은 원문은 직접 쓴 글을 우선하고 한 번만 보여 준다.
+const groupByDate = (articles, newsItems) => {
+  const entries = articles.flatMap(toEntries);
+  const known = new Set(entries.map((entry) => entry.sourceUrl));
+  const grouped = new Map();
+  [...entries, ...newsItems.filter((item) => !known.has(item.sourceUrl))].forEach((entry) => {
+    if (!dateFromKey(entry.date)) return;
+    if (!grouped.has(entry.date)) grouped.set(entry.date, []);
+    grouped.get(entry.date).push(entry);
+  });
+  return grouped;
 };
 
 const renderSummary = (articles) => {
@@ -159,6 +204,13 @@ const renderSummary = (articles) => {
   summaryGrid.querySelectorAll('.signal-card').forEach((card) => card.remove());
   const accents = ['accent-blue', 'accent-orange', 'accent-green'];
   latestArticles.forEach((article, index) => {
+    if (article.highlights?.length) {
+      const card = document.createElement('article');
+      card.className = 'signal-card headline-card';
+      card.append(createHeadlines(article.highlights));
+      summaryGrid.append(card);
+      return;
+    }
     const card = document.createElement('article');
     card.className = `signal-card ${accents[index]}`;
     const number = document.createElement('span');
@@ -170,7 +222,7 @@ const renderSummary = (articles) => {
     const title = document.createElement('h3');
     title.textContent = article.title || '제목 없음';
     const summary = document.createElement('p');
-    summary.textContent = article.summary || '새로운 개발 소식을 확인해 보세요.';
+    summary.textContent = article.summary?.split('\n\n')[0] || '새로운 개발 소식을 확인해 보세요.';
     card.append(number, category, title, summary);
     // 개발자 관점 설명은 AI 소식에만 붙인다.
     if ([article.category, ...(article.categories || [])].some((value) => /AI/.test(value || ''))) {
@@ -183,7 +235,7 @@ const renderSummary = (articles) => {
       detail.append(detailTitle, detailText);
       card.append(detail);
     }
-    card.append(...createSourceLinks(article));
+    card.append(...createSourceLink(article));
     summaryGrid.append(card);
   });
 };
@@ -200,10 +252,11 @@ Promise.all([
     if (!Array.isArray(articles)) throw new Error('invalid feed');
     if (latestDate && articles[0]?.date) latestDate.textContent = formatDate(articles[0].date);
     renderSummary(articles);
-    const newsItems = Array.isArray(news?.items) ? news.items : [];
+    // 한국어 요약이 있는 소식만 보여 준다.
+    const newsItems = Array.isArray(news?.items) ? news.items.filter((item) => item.korean) : [];
     const checkedAt = new Date(news?.fetchedAt || '');
     renderCategoryNews(newsItems, articles, newsItems.length && !Number.isNaN(checkedAt.getTime())
-      ? `개발 소식은 공식 RSS의 제목과 원문 링크입니다. 마지막 확인: ${checkedAt.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'medium', timeStyle: 'short' })}`
+      ? `개발 소식은 공식 발표를 한국어로 요약했습니다. 새 소식 마지막 확인: ${checkedAt.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'medium', timeStyle: 'short' })}`
       : '공식 RSS 소식을 불러오지 못해 확인하고 게시한 글만 표시합니다.');
     if (learning) {
       const title = learning.querySelector('#learning-title');
@@ -223,49 +276,31 @@ Promise.all([
         firstLesson.before(heading);
       }
     }
-    const grouped = new Map();
-    for (const article of articles) {
-      const date = dateFromKey(article.date) ? article.date : '날짜 미상';
-      if (!grouped.has(date)) grouped.set(date, []);
-      grouped.get(date).push(article);
-    }
-    const firstArticleDate = articles.find((article) => dateFromKey(article.date))?.date;
-    let selectedDate = firstArticleDate || todayKey;
+    const grouped = groupByDate(articles, newsItems);
+    let selectedDate = [...grouped.keys()].sort().at(-1) || todayKey;
     let calendarCursor = dateFromKey(selectedDate) || new Date();
     calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth(), 1);
 
     const renderFeed = () => {
       newsFeed.replaceChildren();
-      const dayArticles = grouped.get(selectedDate) || [];
-      if (!dayArticles.length) {
+      const dayEntries = grouped.get(selectedDate) || [];
+      const dayLabel = formatDate(selectedDate) || selectedDate;
+      if (!dayEntries.length) {
         const empty = document.createElement('p');
         empty.className = 'muted';
         empty.textContent = selectedDate === todayKey ? '오늘 새 글은 없습니다. 달력에서 글이 있는 날짜를 선택해 보세요.' : '선택한 날짜에는 게시된 글이 없습니다.';
         newsFeed.append(empty);
       } else {
-        const day = document.createElement('section');
-        day.className = 'news-day';
         const heading = document.createElement('h3');
         heading.className = 'news-day-title';
-        heading.textContent = `${formatDate(selectedDate) || selectedDate} · ${dayArticles.length}개 글`;
-        const grid = document.createElement('div');
-        grid.className = 'news-day-grid';
-        for (const article of dayArticles) {
-          const card = document.createElement('article');
-          card.className = 'news-card';
-          const meta = document.createElement('div');
-          meta.className = 'news-meta';
-          meta.textContent = `${article.category || 'AI 개발'} · ${article.importance === 'high' ? '중요' : '읽어보기'}`;
-          const title = document.createElement('h4');
-          title.textContent = article.title || '제목 없음';
-          card.append(meta, title);
-          card.append(...createSourceLinks(article));
-          grid.append(card);
-        }
-        day.append(heading, grid);
-        newsFeed.append(day);
+        heading.textContent = `${dayLabel} · 소식 ${dayEntries.length}개`;
+        newsFeed.append(heading);
+        Object.keys(categoryMeta).forEach((category) => {
+          const entries = dayEntries.filter((entry) => (categoryForArticle(entry)[0] || 'AI 소식') === category);
+          if (entries.length) newsFeed.append(createCategorySection(category, entries));
+        });
       }
-      calendarStatus.textContent = `${formatDate(selectedDate) || selectedDate} 선택됨${dayArticles.length ? ` · ${dayArticles.length}개 글` : ' · 글 없음'}`;
+      calendarStatus.textContent = `${dayLabel} 선택됨${dayEntries.length ? ` · 소식 ${dayEntries.length}개` : ' · 소식 없음'}`;
     };
 
     const renderCalendar = () => {
@@ -291,7 +326,7 @@ Promise.all([
         button.type = 'button';
         button.className = 'calendar-date';
         button.textContent = String(day);
-        button.setAttribute('aria-label', `${formatDate(key)}${key === todayKey ? ' 오늘' : ''}${grouped.has(key) ? ` 글 ${grouped.get(key).length}개` : ''}`);
+        button.setAttribute('aria-label', `${formatDate(key)}${key === todayKey ? ' 오늘' : ''}${grouped.has(key) ? ` 소식 ${grouped.get(key).length}개` : ''}`);
         if (key === todayKey) button.classList.add('is-today');
         if (grouped.has(key)) button.classList.add('has-content');
         if (key === selectedDate) {

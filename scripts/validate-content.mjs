@@ -1,5 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { feeds } from './news-feed.mjs';
 
 const dir = new URL('../content/updates/', import.meta.url);
 const files = (await readdir(dir)).filter((file) => file.endsWith('.md')).sort();
@@ -34,8 +35,10 @@ for (const file of files) {
   const text = await readFile(new URL(file, dir), 'utf8');
   if (entry.sourceUrl !== text.match(/^source_url:\s*["'](.+?)["']$/m)?.[1]) errors.push(`${file}: index.json 의 sourceUrl 이 다름`);
   const highlights = entry.highlights ?? [];
+  if (!highlights.length && (entry.summary ?? '').length < 250) errors.push(`${file}: index.json 의 summary 가 250자보다 짧음`);
   for (const item of highlights) {
     if (!item.category || !item.title || !item.summary || !item.sourceName) errors.push(`${file}: highlights 필수값 없음`);
+    if ((item.summary ?? '').length < 250) errors.push(`${file}: highlights 요약이 250자보다 짧음 (${item.title})`);
     if (!/^https?:\/\//.test(item.sourceUrl ?? '') || !text.includes(`(${item.sourceUrl})`)) errors.push(`${file}: highlights 출처가 본문에 없음 (${item.title})`);
   }
   // 한 글을 여러 뉴스 분야에 넣을 때는 같은 카드가 반복되지 않게 분야별 요약이 있어야 한다.
@@ -45,5 +48,12 @@ for (const file of files) {
   if (listed && JSON.stringify(entry.categories) !== JSON.stringify(JSON.parse(listed))) errors.push(`${file}: index.json 의 categories 가 다름`);
 }
 
+const korean = JSON.parse(await readFile(new URL('../content/news-ko.json', import.meta.url), 'utf8'));
+for (const [url, entry] of Object.entries(korean)) {
+  if (!/^https:\/\//.test(url)) errors.push(`news-ko.json: 원문 주소가 올바르지 않음 (${url})`);
+  if (!feeds.some((feed) => feed.id === entry.feed) || Number.isNaN(Date.parse(entry.publishedAt))) errors.push(`news-ko.json: feed 또는 publishedAt 이 올바르지 않음 (${url})`);
+  if (!/[가-힣]/.test(entry.title ?? '')) errors.push(`news-ko.json: 한국어 제목이 없음 (${url})`);
+  if (!/[가-힣]/.test(entry.summary ?? '') || entry.summary.length < 250) errors.push(`news-ko.json: 한국어 요약이 없거나 250자보다 짧음 (${url})`);
+}
 if (errors.length) { console.error(errors.join('\n')); process.exit(1); }
 console.log(`Validated ${files.length} Markdown article(s).`);
