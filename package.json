@@ -8,6 +8,11 @@
     "validate:links": "node scripts/validate-links.mjs",
     "news:fetch": "node scripts/fetch-news.mjs",
     "news:dry-run": "node scripts/fetch-news.mjs --dry-run",
+    "tokens:build": "node scripts/build-tokens.mjs",
+    "tokens:check": "node scripts/build-tokens.mjs --check",
     "test": "node --test scripts/news-feed.test.mjs"
+  },
+  "devDependencies": {
+    "@bangmim/design-tokens": "0.2.0"
   }
 }

@@ -1,0 +1,98 @@
+{
+  "https://blog.github.com/changelog/2026-12-21-claude-opus-5-6-and-claude-sonnet-5-6-in-github-copilot/": {
+    "feed": "github",
+    "publishedAt": "2026-12-21T22:00:36.000Z",
+    "title": "GitHub Copilot에 Claude Opus 5.6·Sonnet 5.6 정식 추가",
+    "summary": "GitHub Copilot에서 Anthropic의 새 모델 Claude Opus 5.6과 Claude Sonnet 5.6을 정식으로 쓸 수 있게 됐습니다. 모델 선택 메뉴에 차례로 적용되므로 아직 보이지 않을 수 있습니다. Sonnet 5.6은 Pro 요금제부터, Opus 5.6은 Pro+ 요금제부터 쓸 수 있고 Business와 Enterprise에도 제공됩니다.\n\nGitHub은 초기 시험에서 Opus 5.6이 이전 모델보다 더 적은 단계로 더 많은 터미널·여러 단계 코딩 작업을 풀었다고 밝혔습니다. VS Code에서는 성능이 비슷하면서 토큰을 훨씬 적게 썼습니다. Sonnet 5.6은 일상적인 코딩에 맞춘 모델이며, 일부 작업에서는 Opus 5.5보다 나은 결과를 냈습니다.\n\n조직에서 쓴다면 설정을 확인해야 합니다. Opus 5.6은 데이터 무보관(ZDR) 대상이 아닌 조직에서는 기본으로 꺼져 있어, 관리자가 데이터 보관 안내를 읽고 직접 켜야 합니다. 이때 입력과 출력은 유해 사용을 찾기 위해 보관되지만 모델 학습에는 쓰이지 않습니다. 요금은 사용량에 따라 냅니다."
+  },
+  "https://blog.github.com/changelog/2026-12-21-gpt-ada-is-now-in-private-preview-for-github-copilot/": {
+    "feed": "github",
+    "publishedAt": "2026-12-21T14:43:59.000Z",
+    "title": "GPT-Ada, GitHub Copilot에서 비공개 시험 시작",
+    "summary": "OpenAI의 GPT-Ada를 GitHub Copilot에서 쓸 수 있는 비공개 시험이 시작됐습니다. 지금은 선정된 일부 Copilot Business·Enterprise 고객만 쓸 수 있습니다.\n\nGPT-Ada는 복잡하고 오래 걸리는 코딩 작업을 위한 모델입니다. 익숙한 방법이 막히면 다른 방법을 찾고, 여러 에이전트를 함께 움직여 큰 코드에서 찾기 어려운 오류를 추적하고 수정안을 비교한다고 GitHub은 설명합니다.\n\n참여를 원하는 조직은 GitHub 담당 팀에 신청할 수 있습니다. GitHub은 사용 목적을 검토하고, 처리 용량과 안전장치가 갖춰지는 만큼 대상을 넓힐 계획입니다. 개인 요금제 제공 시점은 나와 있지 않습니다."
+  },
+  "https://openai.com/index/voyager": {
+    "feed": "openai",
+    "publishedAt": "2026-12-21T14:00:00.000Z",
+    "title": "OpenAI, 새 AI를 먼저 써 보는 협력 프로그램 「Voyager」 공개",
+    "summary": "OpenAI가 기업과 연구기관에 개발 중인 AI 기능을 먼저 제공하고 함께 발전시키는 프로그램 Voyager를 공개했습니다. 첫 모델은 GPT-Ada입니다. 참여를 원하는 조직은 OpenAI에 문의할 수 있습니다.\n\nOpenAI는 GPT-Ada가 문서로 된 요구사항만 받아 64비트 RISC-V CPU 코어를 설계했다고 소개했습니다. 최고 추론 설정에서 만든 설계의 90%가 기준을 모두 통과했고, 통과한 설계의 추정 처리량은 비교용 코어의 평균 5배였습니다. 사내에서는 엔지니어 한 명이 GPT-Ada 에이전트 약 70개를 동시에 움직여 이틀 만에 자바스크립트 엔진을 만든 사례도 소개했습니다.\n\n이 수치는 OpenAI가 직접 발표한 초기 결과이며, CPU 성능은 시뮬레이션과 추정치를 바탕으로 합니다. OpenAI는 협력에서 배운 점을 모두가 쓰는 모델에도 반영하겠다고 밝혔습니다."
+  },
+  "https://openai.com/index/gpt-ada-physics": {
+    "feed": "openai",
+    "publishedAt": "2026-12-21T06:00:00.000Z",
+    "title": "GPT-Ada, 물리학자들의 오랜 난제 연구를 돕다",
+    "summary": "OpenAI가 물리학자들이 GPT-Ada를 활용한 논문 두 편을 소개했습니다. 두 편 모두 정식 출판 전에 공개하는 사전 논문입니다.\n\n첫 번째는 우주가 점점 빠르게 팽창하는 현상을 다룹니다. 연구진은 중력과 양자역학을 함께 설명하려는 M이론 안에서, 지금까지 나온 것 가운데 가장 단순한 가속 팽창 모형을 만들었다고 설명합니다. GPT-Ada는 여러 연구진의 기존 아이디어를 결합하는 데 쓰였고, 연구자들은 모형과 함께 안정성을 점검했습니다.\n\n두 번째는 물질을 이루는 기본 입자의 움직임을 시간에 따라 계산하는 방법입니다. 계산에 끼어드는 원치 않는 입자를 막을 수 있다는 원리를 보였습니다. 표준모형 전체를 실시간으로 계산하는 데 한 걸음 다가간 것이며, 완성된 것은 아닙니다."
+  },
+  "https://web.dev/blog/web-platform-11-2026?hl=en": {
+    "feed": "webdev",
+    "publishedAt": "2026-12-14T08:00:00.000Z",
+    "title": "11월에 추가된 웹 브라우저 새 기능",
+    "summary": "web.dev가 11월에 나온 Chrome과 Firefox의 새 기능을 정리했습니다. 이달에는 Safari 정식 버전이 나오지 않았습니다.\n\nChrome 158은 동영상·음성의 재생 상태와 소리 상태를 CSS에서 바로 구분하는 기능을 추가했습니다. 상태 표시를 바꾸려고 자바스크립트를 따로 쓰던 일을 줄일 수 있습니다. Firefox 161은 CSS 값을 문자열 대신 숫자와 단위로 다루는 CSS Typed Object Model을 지원합니다. 두 기능은 이제 주요 브라우저에서 모두 쓸 수 있습니다.\n\nFirefox 161은 이전에 받은 파일을 압축에 다시 활용하는 기능도 지원합니다. 자바스크립트 묶음처럼 버전마다 조금씩만 바뀌는 파일의 전송량을 크게 줄일 수 있습니다. 실제로 쓰기 전에는 서비스가 지원하는 브라우저 버전을 확인해야 합니다."
+  },
+  "https://web.dev/blog/web-platform-10-2026?hl=en": {
+    "feed": "webdev",
+    "publishedAt": "2026-11-02T08:00:00.000Z",
+    "title": "10월에 추가된 웹 브라우저 새 기능",
+    "summary": "10월에는 여러 기능이 주요 브라우저 모두에서 쓸 수 있는 상태가 됐습니다. 대표적인 것이 스크롤에 맞춰 움직이는 애니메이션입니다. Firefox 159가 지원하면서 Chrome, Safari까지 모두 갖췄습니다.\n\n사용자 정의 요소를 정해진 영역 안에서만 등록하는 기능도 세 브라우저에서 지원됩니다. 서로 다른 라이브러리의 요소 이름이 겹쳐 생기던 충돌을 피할 수 있습니다. 같은 종류의 CSS 값끼리 나누어 단위 없는 숫자를 얻는 계산도 이제 널리 쓸 수 있습니다.\n\nChrome 155와 Firefox 158은 이미지 형식 JPEG XL을 지원하기 시작했습니다. 기존 JPEG를 손실 없이 변환할 수 있고 투명도와 HDR, 애니메이션도 담을 수 있습니다."
+  },
+  "https://web.dev/blog/crux-experimental-soft-navs?hl=en": {
+    "feed": "webdev",
+    "publishedAt": "2026-10-13T07:00:00.000Z",
+    "title": "한 페이지 앱의 화면 이동 속도, Chrome 통계에 시험 추가",
+    "summary": "Chrome이 실제 사용자 경험 통계인 CrUX에 「소프트 내비게이션」을 포함한 시험용 지표를 추가했습니다. 소프트 내비게이션은 페이지를 새로 불러오지 않고 자바스크립트로 내용과 주소만 바꾸는 화면 이동입니다.\n\n그동안 한 페이지 앱(SPA)은 첫 화면 위주로 측정돼 이후의 화면 이동을 제대로 평가하기 어려웠습니다. 새 지표는 로딩 속도(LCP), 반응 속도(INP), 화면 밀림(CLS)을 화면 이동마다 나눠 측정합니다.\n\n기존 Core Web Vitals 점수는 바뀌지 않습니다. 대부분의 사이트는 결과가 거의 같고, 한 페이지 앱은 점수가 좋아지거나 유지될 것이라고 web.dev는 설명합니다. CrUX에 집계된 사이트의 약 70%는 이런 화면 이동이 거의 없습니다."
+  },
+  "https://web.dev/blog/web-platform-09-2026?hl=en": {
+    "feed": "webdev",
+    "publishedAt": "2026-10-02T07:00:00.000Z",
+    "title": "9월에 추가된 웹 브라우저 새 기능",
+    "summary": "9월은 Chrome과 Firefox가 2주마다 새 버전을 내기 시작한 첫 달입니다. Safari 27도 나오면서 많은 기능을 주요 브라우저에서 함께 쓸 수 있게 됐습니다.\n\nCSS에서는 시작값과 끝값 사이의 진행 정도를 계산하는 progress()와, 색은 그대로 두고 투명도만 바꾸는 alpha()가 널리 지원됩니다. 화면 크기에 따라 글자 크기나 투명도를 조절하거나, 브랜드 색을 옅게 쓸 때 유용합니다.\n\nSafari 27은 스크롤 위치 고정도 지원합니다. 글을 읽는 동안 위쪽 내용이 바뀌어도 화면이 갑자기 튀지 않게 해 주는 기능입니다. 서비스 워커를 거치지 않고 네트워크나 캐시에서 바로 파일을 가져오는 규칙도 추가됐습니다."
+  },
+  "https://expo.dev/blog/dreambase-mobile-app-expo-supabase": {
+    "feed": "expo-blog",
+    "publishedAt": "2026-12-18T16:45:22.000Z",
+    "title": "Dreambase, Expo와 Supabase로 주말 만에 모바일 앱 제작",
+    "summary": "Supabase 프로젝트를 감시하는 서비스 Dreambase가 주말 동안 모바일 앱의 첫 버전을 만든 과정을 소개했습니다. 공동창업자가 직접 쓴 기고문입니다. 이미 웹 서비스와 Supabase 서버가 있는 상태에서 AI 에이전트에게 앱 제작을 맡겼습니다.\n\n에이전트에게는 유명 주식 앱을 참고해 회사 지표를 보여 주는 앱을 만들라고 요청했습니다. 결과 화면이 더 간결해서 기존 웹 화면도 앱에 맞춰 고쳤다고 합니다. 에이전트는 Expo MCP와 Expo 스킬을 사용했고, 새 버전은 하루에도 여러 번 TestFlight에 올립니다.\n\n처음부터 모든 것을 주말에 만든 사례는 아닙니다. 글쓴이는 Expo MCP를 연결한 뒤 에이전트에게 구체적인 일 하나를 맡기는 것부터 시작하라고 권합니다."
+  },
+  "https://expo.dev/blog/simulators-for-every-change-real-devices-before-release": {
+    "feed": "expo-blog",
+    "publishedAt": "2026-12-17T15:00:00.000Z",
+    "title": "Expo Simulators와 BrowserStack, 언제 무엇을 쓸까",
+    "summary": "Expo가 클라우드 시뮬레이터 서비스와 실제 기기 시험 서비스 BrowserStack의 역할을 비교했습니다. 결론은 코드를 바꿀 때마다 시뮬레이터로 확인하고, 출시 직전 버전은 실제 기기로 확인하라는 것입니다.\n\nExpo Simulators는 AI 에이전트가 앱을 설치하고 직접 눌러 본 뒤 화면 녹화와 기록을 남깁니다. 검토하는 사람은 코드만 보지 않고 실제로 작동한 증거를 볼 수 있습니다. 11월 12일부터 유료 요금제에서 정식으로 제공됩니다.\n\n오래된 기기의 성능, 제조사별 안드로이드 차이, 블루투스·NFC, 실제 푸시 알림은 실제 기기로 확인해야 합니다. Expo가 자사 제품을 비교한 글이므로 이 점을 감안해 읽는 것이 좋습니다."
+  },
+  "https://expo.dev/changelog/sdk-59-beta": {
+    "feed": "expo-changelog",
+    "publishedAt": "2026-12-16T21:00:00.000Z",
+    "title": "Expo SDK 59 베타 공개, 새 iOS 프로젝트는 SwiftPM이 기본",
+    "summary": "Expo SDK 59의 베타가 시작됐습니다. 약 3주 동안 진행하며, 정식 버전은 1월 초에 나올 예정입니다. React Native 0.89가 포함됩니다.\n\n가장 큰 변화는 새 iOS 프로젝트가 CocoaPods 대신 Swift Package Manager를 기본으로 쓰는 것입니다. 기존 프로젝트와 업그레이드한 프로젝트는 직접 바꾸지 않는 한 CocoaPods를 유지합니다. Podfile을 고치는 일부 설정은 SwiftPM에서 작동하지 않으며, 이때 무시된 설정을 경고로 알려 줍니다.\n\nSwift와 Kotlin으로 네이티브 기능을 더 간단히 작성하는 Expo Modules 2.0도 공개 베타가 됐습니다. 다만 사용 방법은 아직 바뀔 수 있습니다. 앱스토어와 Google Play의 Expo Go는 1월 초까지 SDK 58을 유지하므로, 지금 시험하려면 Expo CLI로 설치해야 하며 iOS 실제 기기는 별도 안내를 따라야 합니다."
+  },
+  "https://expo.dev/blog/agentic-mobile-testing-momentic-expo-ci": {
+    "feed": "expo-blog",
+    "publishedAt": "2026-12-16T17:00:00.000Z",
+    "title": "Expo CI에 AI 앱 시험을 붙이는 방법",
+    "summary": "앱 시험 서비스 Momentic이 Expo CI에서 빌드할 때마다 앱을 자동으로 시험하는 방법을 소개했습니다. Momentic의 기술 책임자가 쓴 기고문입니다. 단위 시험을 통과해도 키보드가 로그인 버튼을 가리는 문제 등은 남을 수 있다는 점에서 출발합니다.\n\n방법은 두 가지입니다. 꼭 지켜야 할 동작은 쉬운 영어 문장으로 시험을 작성해 반복 확인합니다. 시험이 다루지 않는 부분은 AI 검사 도구 Mo가 직접 앱을 돌아다니며 찾습니다. Mo는 문제를 찾으면 재현 순서를 알려 주고, 확인하지 못한 부분도 따로 적습니다.\n\n시험 파일은 저장소에 함께 두므로 코드와 같은 PR에서 검토할 수 있습니다. 자바스크립트만 바뀌었다면 기존 네이티브 빌드를 재사용해 전체 빌드를 건너뛸 수도 있습니다. 시험할 때는 전용 계정을 써야 합니다."
+  },
+  "https://developer.apple.com/news/?id=35iax50x": {
+    "feed": "apple",
+    "publishedAt": "2026-12-18T20:00:07.000Z",
+    "title": "Apple, AI 에이전트와 함께 코딩하는 방법 영상 공개",
+    "summary": "Apple이 AI 에이전트와 효과적으로 일하는 방법을 다룬 영상 시리즈 「Agentic coding practice」를 소개했습니다. 모두 다섯 편입니다.\n\n주제는 무엇이 달라졌는지, 의도를 담아 시제품 만들기, 계획과 검증, 성능 다듬기, 한 가지 작업을 넘어 확장하기입니다. 에이전트에게 원하는 바를 분명히 전하고 결과를 확인하는 흐름을 순서대로 다룹니다.\n\n공지 자체는 짧은 안내 글이라 자세한 내용은 영상에서 확인해야 합니다. 원문 페이지에서 각 편으로 이동할 수 있습니다."
+  },
+  "https://developer.android.com/blog/posts/meet-the-developers-shaping-the-next-wave-of-android-xr-apps-2026": {
+    "feed": "android",
+    "publishedAt": "2026-12-17T00:00:00.000Z",
+    "title": "Android XR 앱을 만드는 개발팀들의 사례",
+    "summary": "Google이 헤드셋과 안경형 기기용 Android XR 앱을 만드는 팀들을 소개했습니다. Google Play에는 XR 전용으로 만든 앱과 게임이 200개 넘게 올라와 있습니다.\n\n사용자가 보는 물건으로 단어를 알려 주는 언어 학습 앱, 제조 현장 작업자에게 음성과 화면으로 작업 순서를 안내하는 앱 등이 나옵니다. 호흡 훈련 앱을 만든 팀은 무거운 화면 처리를 휴대폰에 맡기는 방식으로 20일 과정을 약 5주 만에 만들었습니다.\n\nXR 기능을 갖춘 앱은 Google Play에서 「Made for XR」 표시를 받아 검색과 추천에서 더 잘 드러납니다. 표시를 받으려면 앱 설정 파일인 AndroidManifest.xml에 XR 기능을 정확히 적어야 합니다."
+  },
+  "https://developer.android.com/blog/posts/time-based-garbage-collection-triggering": {
+    "feed": "android",
+    "publishedAt": "2026-12-17T00:00:00.000Z",
+    "title": "Android, 앱 메모리 정리 시점을 시간 기준으로 변경",
+    "summary": "Android가 앱의 쓰지 않는 메모리를 정리하는 시점을 정하는 방식을 바꿉니다. 지금은 메모리 사용 비율을 주로 보지만, 앞으로는 마지막 정리 뒤 지난 시간도 함께 봅니다. Android 18 이상에서 모든 앱에 기본으로 적용할 계획입니다.\n\nPixel 기기 시험에서는 메모리 압축에 쓰는 CPU 시간이 줄었습니다. 메모리가 적은 기기에서는 앱이 강제로 종료되거나 처음부터 다시 켜지는 일도 줄었습니다. 결과는 기기와 앱에 따라 다를 수 있습니다.\n\n앱에서는 짧게 쓰고 버리는 객체를 줄이는 것이 가장 효과적입니다. System.gc()를 직접 부르면 성능이 크게 나빠질 수 있으니 피해야 합니다. Android 17을 쓰는 실제 Pixel 기기나 Android 18 베타에서 미리 시험할 수 있습니다."
+  },
+  "https://developer.android.com/blog/posts/notes-from-google-play-2026": {
+    "feed": "android",
+    "publishedAt": "2026-12-16T00:00:00.000Z",
+    "title": "Google Play가 정리한 2026년 주요 변화",
+    "summary": "Google Play가 올해 개발자를 위해 바꾼 점을 정리했습니다. 앱을 더 많이 알리는 방법, 여러 기기에서 즐기는 게임, 운영과 보호 도구가 중심입니다.\n\n스토어에서는 짧은 세로 영상으로 앱을 미리 보는 Play Shorts와, 대화하듯 물어보며 앱을 찾는 Ask Play를 도입했습니다. Gemini 앱에서도 앱을 찾을 수 있습니다. 이제 설치 화면뿐 아니라 영상과 AI 추천도 앱을 알리는 통로가 됩니다.\n\n게임은 한 번 사면 Android와 PC에서 모두 즐기고 진행 상황도 이어 갈 수 있는 판매 방식을 지원합니다. 게임 중에 업적과 보상을 보여 주는 Play Games Sidekick은 3억 7천만 명이 넘는 이용자에게 제공되고 있습니다."
+  }
+}

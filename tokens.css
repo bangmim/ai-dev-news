@@ -1,0 +1,26 @@
+/* @bangmim/design-tokens 에서 생성. 고치려면 npm run tokens:build */
+:root {
+  --ds-color-ink: #17212B;
+  --ds-color-muted: #5F6B76;
+  --ds-color-surface: #FFFFFF;
+  --ds-color-canvas: #F5F7F9;
+  --ds-color-border: #DCE3E8;
+  --ds-color-primary: #3867D6;
+  --ds-color-primary-pressed: #2F56B7;
+  --ds-color-danger: #C0392B;
+  --ds-color-success: #177245;
+  --ds-space-xs: 4px;
+  --ds-space-sm: 8px;
+  --ds-space-md: 12px;
+  --ds-space-lg: 16px;
+  --ds-space-xl: 24px;
+  --ds-space-xxl: 32px;
+  --ds-radius-sm: 8px;
+  --ds-radius-md: 12px;
+  --ds-radius-lg: 18px;
+  --ds-radius-pill: 999px;
+  --ds-font-body: 16px;
+  --ds-font-caption: 13px;
+  --ds-font-title: 24px;
+  --ds-font-button: 16px;
+}

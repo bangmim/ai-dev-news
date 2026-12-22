@@ -69,6 +69,20 @@ export const parseFeed = (xml, feed) => {
 
 export const mergeItems = (items) => [...new Map(items.map((item) => [item.id, item])).values()].sort(newestFirst);
 
+// 원문을 읽고 쓴 한국어 제목·요약(content/news-ko.json)을 붙인다. 화면에는 이 소식만 나온다.
+// RSS 목록에서 빠진 지난 소식도 저장해 둔 값으로 이어 보여 준다.
+export const applyKorean = (items, korean) => {
+  const stored = Object.entries(korean).map(([sourceUrl, entry]) => {
+    const feed = feeds.find((value) => value.id === entry.feed);
+    if (!feed) throw new Error(`news-ko.json 출처를 알 수 없습니다: ${sourceUrl}`);
+    return {
+      id: sourceUrl, feed: feed.id, title: entry.title, date: seoulDate(entry.publishedAt), publishedAt: entry.publishedAt,
+      category: feed.category, categories: [feed.category], sourceName: feed.name, sourceUrl, summary: entry.summary, korean: true
+    };
+  });
+  return mergeItems([...items, ...stored]);
+};
+
 export const validateNews = (data) => {
   if (!data || Number.isNaN(Date.parse(data.fetchedAt)) || !Array.isArray(data.items)) throw new Error('news.json 형식이 올바르지 않습니다.');
   const seen = new Set();

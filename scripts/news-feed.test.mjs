@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mergeItems, parseFeed, validateNews } from './news-feed.mjs';
+import { applyKorean, mergeItems, parseFeed, validateNews } from './news-feed.mjs';
 
 const feed = { id: 'sample', name: 'Sample', category: 'AI 소식' };
 const item = (title, url, date, extra = '') => `<item><title>${title}</title><link>${url}</link><pubDate>${date}</pubDate>${extra}</item>`;
@@ -37,4 +37,17 @@ test('중복을 합치고 잘못된 자료를 거부한다', () => {
   assert.doesNotThrow(() => validateNews({ fetchedAt: value.publishedAt, items: [value] }));
   assert.throws(() => validateNews({ fetchedAt: value.publishedAt, items: [value, value] }));
   assert.throws(() => validateNews([]));
+});
+
+test('한국어 요약을 붙이고 RSS 에서 빠진 지난 소식도 남긴다', () => {
+  const at = '2026-12-20T00:00:00.000Z';
+  const items = ['1', '2'].map((key) => ({ id: `https://a.test/${key}`, sourceUrl: `https://a.test/${key}`, title: key, publishedAt: at }));
+  const entry = (title) => ({ feed: 'openai', publishedAt: at, title, summary: '요약' });
+  const result = applyKorean(items, { 'https://a.test/1': entry('하나'), 'https://a.test/old': entry('지난 소식') });
+  const find = (key) => result.find((value) => value.id === `https://a.test/${key}`);
+  assert.equal(result.length, 3);
+  assert.deepEqual([find('1').title, find('1').korean, find('1').category], ['하나', true, 'AI 소식']);
+  assert.equal(find('2').korean, undefined);
+  assert.equal(find('old').date, '2026-12-20');
+  assert.throws(() => applyKorean([], { 'https://a.test/x': { ...entry('엑스'), feed: 'none' } }));
 });
