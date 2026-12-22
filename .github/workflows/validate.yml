@@ -16,6 +16,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Check design tokens
+        run: |
+          npm ci --ignore-scripts
+          npm run tokens:check
       - name: Check JavaScript syntax
         run: |
           node --check script.js
