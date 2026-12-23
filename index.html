@@ -18,9 +18,9 @@
           <span>AI·경제 브리핑</span>
         </a>
         <nav aria-label="주요 메뉴">
-          <a href="#briefing">오늘의 소식</a>
-          <a href="#categories">카테고리</a>
-          <a href="#practice">AI 개발 실습</a>
+          <a href="#summary">오늘의 핵심</a>
+          <a href="#categories">분야별 업데이트</a>
+          <a href="#latest-updates">지난 글</a>
         </nav>
       </div>
     </header>
@@ -28,7 +28,6 @@
     <main class="shell" id="briefing">
       <section class="hero" aria-labelledby="page-title">
         <div>
-          <p class="eyebrow">AI, DEV &amp; ECONOMY BRIEFING</p>
           <h1 id="page-title">AI·개발 소식과 경제 뉴스를<br /><em>한곳에</em> 정리합니다.</h1>
           <p class="hero-copy">AI·프론트엔드·모바일 소식은 공식 발표에서, 경제와 국내 이슈는 확인한 보도에서 골라 원문 링크와 함께 전합니다.</p>
         </div>
@@ -39,9 +38,8 @@
         </div>
       </section>
 
-      <section class="summary-grid" aria-labelledby="summary-title">
+      <section id="summary" class="summary-grid" aria-labelledby="summary-title">
         <div class="section-heading">
-          <p class="eyebrow">THE BIG PICTURE</p>
           <h2 id="summary-title">오늘의 핵심</h2>
         </div>
         <article class="signal-card accent-blue">
@@ -69,17 +67,12 @@
 
       <section id="categories" class="updates" aria-labelledby="updates-title">
         <div class="section-heading row-heading">
-          <div><p class="eyebrow">CURATED UPDATES</p><h2 id="updates-title">분야별 업데이트</h2></div>
+          <div><h2 id="updates-title">분야별 업데이트</h2></div>
           <p class="muted">개발 소식은 공식 발표를, 경제·국내 이슈는 확인한 보도를 한국어로 요약합니다.</p>
         </div>
-      <div class="category-list" id="category-list" aria-live="polite"><p class="muted">게시된 글을 카테고리별로 불러오는 중입니다.</p></div>
+      <div class="category-filter" id="category-filter" role="group" aria-label="분야 고르기" hidden></div>
+      <div class="category-list" id="category-list"><p class="muted">게시된 글을 카테고리별로 불러오는 중입니다.</p></div>
       </section>
-
-      <section id="practice" class="practice" aria-labelledby="practice-title">
-        <div class="practice-copy"><p class="eyebrow">TRY THIS NEXT</p><h2 id="practice-title">AI 개발 실습</h2><p>AI가 기능을 실행할 때 사용자가 무엇을 확인하고 멈출 수 있어야 하는지, 작은 화면 하나로 설계해보세요.</p></div>
-        <ol class="steps"><li><span>01</span><div><strong>작업 상태 정의</strong><p>대기·진행 중·승인 필요·완료·실패를 나눕니다.</p></div></li><li><span>02</span><div><strong>중단과 재시도 추가</strong><p>사용자가 언제든 중단하고 다시 시도하게 합니다.</p></div></li><li><span>03</span><div><strong>테스트 가능한 액션으로 분리</strong><p>저장·조회·공유처럼 작은 함수로 만들고 검증합니다.</p></div></li></ol>
-      </section>
-      <section class="learning" aria-labelledby="learning-title"><div class="section-heading"><p class="eyebrow">LEARNING NOTES</p><h2 id="learning-title">오늘의 학습 노트</h2><p class="learning-intro">소식을 읽고 끝내지 않도록, 개념을 이해하고 작은 기능으로 연습하는 순서까지 정리했습니다.</p></div><article class="lesson-card"><div class="lesson-meta"><span>LESSON 01</span><span>React Native · Expo</span></div><h3>왜 React Native 업그레이드는 버전 하나만 올리는 일이 아닐까?</h3><p>React Native(리액트 네이티브) 앱은 JavaScript(자바스크립트) 코드만으로 이루어지지 않습니다. Expo SDK(엑스포 에스디케이), React, Metro(메트로), Android Gradle Plugin(안드로이드 그래들 플러그인), Kotlin(코틀린), Xcode(엑스코드), 네이티브 모듈이 함께 맞물립니다.</p><div class="lesson-columns"><div><strong>이해할 개념</strong><ul><li>Expo SDK는 호환되는 React Native 버전을 정해둡니다.</li><li>EAS Build(이이에이에스 빌드)는 로컬 개발 환경과 다른 네이티브 도구 체계를 사용할 수 있습니다.</li><li>JavaScript 변경과 네이티브 변경은 배포 방식과 검증 방법이 다릅니다.</li></ul></div><div><strong>학습 순서</strong><ol><li>현재 버전과 공식 호환표 기록</li><li>Web(웹)과 Android(안드로이드) 핵심 흐름 테스트</li><li>네이티브 모듈을 하나씩 확인</li><li>Debug(디버그) 빌드 후에만 배포 후보로 판단</li></ol></div></div><details class="lesson-example"><summary>작은 실습 보기</summary><pre><code>npx expo install --check; npx expo-doctor; npm run typecheck; npm test</code></pre><p>명령 결과를 AI에게 그대로 맡기기보다, 어떤 패키지가 왜 호환되지 않는지 설명하게 해보세요.</p></details></article><article class="lesson-card"><div class="lesson-meta"><span>LESSON 02</span><span>AI 제품 설계</span></div><h3>AI 기능은 채팅창보다 ‘실행 가능한 기능’으로 설계해야 한다</h3><p>AI를 앱에 넣는다고 해서 반드시 큰 챗봇 화면이 필요한 것은 아닙니다. 사용자가 자주 하는 작업을 작은 함수로 분리하고, AI가 그 함수를 호출하도록 설계하면 더 예측 가능하고 테스트하기 쉽습니다.</p><div class="action-model"><span>사용자 요청</span><b>→</b><span>의도 확인</span><b>→</b><span>권한 검사</span><b>→</b><span>함수 실행</span><b>→</b><span>결과·취소</span></div><div class="lesson-columns"><div><strong>좋은 액션의 조건</strong><ul><li>입력값과 결과가 명확합니다.</li><li>실패 이유를 사용자에게 설명할 수 있습니다.</li><li>삭제·결제·공유 전에는 확인을 받을 수 있습니다.</li></ul></div><div><strong>Linkting(링크팅)에 적용한다면</strong><ul><li>오늘의 퍼즐 조회</li><li>완성 결과 이미지 저장</li><li>공유 링크 생성</li><li>힌트 사용 현황 확인</li></ul></div></div></article><article class="lesson-card"><div class="lesson-meta"><span>LESSON 03</span><span>AI 협업 개발</span></div><h3>AI에게 코드를 맡길수록 개발자는 검증 절차를 설계해야 한다</h3><p>AI 코딩 도구의 생산성은 코드를 빨리 쓰는 데서 끝나지 않습니다. 작업 범위, 금지 사항, 테스트 방법, 완료 조건을 먼저 알려줘야 합니다.</p><div class="prompt-card"><span>추천 작업 지시문</span><p>“이 기능을 수정하기 전에 관련 파일과 현재 동작을 요약해줘. 변경 범위를 최소화하고, Web과 Android의 차이를 표시해줘. 구현 후 타입 검사와 관련 테스트를 실행하고, 실패한 경우 원인과 미해결 위험을 구분해줘.”</p></div><div class="lesson-columns"><div><strong>검토할 것</strong><ul><li>수정 파일이 필요한 범위에 한정됐는가</li><li>테스트가 실제 문제를 검증하는가</li><li>보안·권한·개인정보 영향이 없는가</li></ul></div><div><strong>성장 포인트</strong><ul><li>요구사항을 작업 단위로 분해하기</li><li>실패 상태와 회귀 조건 정의하기</li><li>코드보다 변경 이유를 설명하기</li></ul></div></div></article></section>
     </main>
 
     <footer class="site-footer"><div class="shell"><span>AI·경제 브리핑</span><span>소식마다 원문 링크를 함께 제공합니다.</span></div></footer>

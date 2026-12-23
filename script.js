@@ -18,14 +18,14 @@ const feed = document.createElement('section');
 feed.id = 'latest-updates';
 feed.className = 'latest-updates shell';
 feed.setAttribute('aria-labelledby', 'latest-title');
-feed.innerHTML = '<div class="section-heading"><p class="eyebrow">PUBLISHED ARCHIVE</p><h2 id="latest-title">지난 글 모아보기</h2><p class="learning-intro">달력에서 날짜를 골라 그날의 소식을 분야별로 볼 수 있습니다.</p></div><div id="news-feed" class="news-feed"><p class="muted">게시된 학습 글을 불러오는 중입니다.</p></div>';
-const learning = document.querySelector('.learning');
-if (learning) learning.before(feed);
+feed.innerHTML = '<div class="section-heading"><h2 id="latest-title">지난 글 모아보기</h2><p class="learning-intro">달력에서 날짜를 골라 그날의 소식을 분야별로 볼 수 있습니다.</p></div><div id="news-feed" class="news-feed"><p class="muted">게시된 글을 불러오는 중입니다.</p></div>';
+document.querySelector('main').append(feed);
 
 const newsFeed = feed.querySelector('#news-feed');
 const latestDate = document.querySelector('#latest-date');
 const summaryGrid = document.querySelector('.summary-grid');
 const categoryList = document.querySelector('#category-list');
+const categoryFilter = document.querySelector('#category-filter');
 const formatDate = (value) => {
   const [year, month, day] = String(value || '').split('-');
   return year && month && day ? `${year}. ${month}. ${day}` : '';
@@ -33,7 +33,7 @@ const formatDate = (value) => {
 const calendar = document.createElement('div');
 calendar.className = 'archive-calendar';
 calendar.setAttribute('aria-labelledby', 'calendar-title');
-calendar.innerHTML = '<div class="calendar-heading"><div><p class="eyebrow">DATE ARCHIVE</p><h3 id="calendar-title">날짜로 찾아보기</h3><p class="calendar-help">글이 있는 날짜는 진하게 표시됩니다.</p></div><div class="calendar-nav"><button type="button" class="calendar-button" data-calendar-action="previous" aria-label="이전 달">←</button><strong class="calendar-month" aria-live="polite"></strong><button type="button" class="calendar-button" data-calendar-action="next" aria-label="다음 달">→</button></div></div><div class="calendar-grid"></div><p class="calendar-status" aria-live="polite"></p>';
+calendar.innerHTML = '<div class="calendar-heading"><div><h3 id="calendar-title">날짜로 찾아보기</h3><p class="calendar-help">글이 있는 날짜는 진하게 표시됩니다.</p></div><div class="calendar-nav"><button type="button" class="calendar-button" data-calendar-action="previous" aria-label="이전 달">←</button><strong class="calendar-month" aria-live="polite"></strong><button type="button" class="calendar-button" data-calendar-action="next" aria-label="다음 달">→</button></div></div><div class="calendar-grid"></div><p class="calendar-status" aria-live="polite"></p>';
 newsFeed.before(calendar);
 const calendarMonth = calendar.querySelector('.calendar-month');
 const calendarGrid = calendar.querySelector('.calendar-grid');
@@ -54,14 +54,14 @@ const dateFromKey = (value) => {
 };
 
 const categoryMeta = {
-  '대한민국 주요 이슈': { icon: 'KR', tone: 'blue', description: '국내 정책·사회·사법·생활 이슈' },
-  '경제·산업': { icon: '₩', tone: 'orange', description: '금리·물가·산업·경제 흐름' },
-  '국내주식': { icon: 'K', tone: 'green', description: '코스피·코스닥과 국내 업종' },
-  '해외주식': { icon: 'US', tone: 'purple', description: '해외 지수와 주요 기업' },
-  'AI 소식': { icon: 'AI', tone: 'blue', description: 'AI 모델·서비스·산업 변화' },
-  '프론트엔드': { icon: '</>', tone: 'orange', description: '웹 인터페이스와 React 생태계' },
-  'React Native·Expo': { icon: 'RN', tone: 'purple', description: '크로스플랫폼 앱 개발' },
-  'Android·iOS': { icon: 'OS', tone: 'green', description: '모바일 플랫폼과 앱 생태계' }
+  '대한민국 주요 이슈': { description: '국내 정책·사회·사법·생활 이슈' },
+  '경제·산업': { description: '금리·물가·산업·경제 흐름' },
+  '국내주식': { description: '코스피·코스닥과 국내 업종' },
+  '해외주식': { description: '해외 지수와 주요 기업' },
+  'AI 소식': { description: 'AI 모델·서비스·산업 변화' },
+  '프론트엔드': { description: '웹 인터페이스와 React 생태계' },
+  'React Native·Expo': { description: '크로스플랫폼 앱 개발' },
+  'Android·iOS': { description: '모바일 플랫폼과 앱 생태계' }
 };
 
 const createSourceLink = (article) => {
@@ -77,16 +77,21 @@ const createSourceLink = (article) => {
   return [source];
 };
 
-const categoryId = (category) => `category-${Object.keys(categoryMeta).indexOf(category) + 1}`;
+// 소식마다 바뀌지 않는 주소를 만든다. 「오늘의 핵심」에서 누른 소식으로 바로 이동할 때 쓴다.
+const entryId = (entry) => {
+  let hash = 5381;
+  for (const letter of `${entry.sourceUrl || ''}|${entry.title || ''}`) hash = (hash * 33 + letter.codePointAt(0)) >>> 0;
+  return `news-${hash.toString(36)}`;
+};
 
-// 여러 분야를 묶은 글은 「분야 + 제목」 목록으로 보여 주고, 누르면 아래 분야로 이동한다.
+// 여러 분야를 묶은 글은 「분야 + 제목」 목록으로 보여 주고, 누르면 아래의 그 소식으로 이동한다.
 const createHeadlines = (highlights) => {
   const list = document.createElement('ul');
   list.className = 'headline-list';
   highlights.forEach((highlight) => {
     const item = document.createElement('li');
     const anchor = document.createElement('a');
-    anchor.href = `#${categoryId(highlight.category)}`;
+    anchor.href = `#${entryId(highlight)}`;
     const category = document.createElement('span');
     category.textContent = highlight.category;
     const title = document.createElement('strong');
@@ -129,57 +134,161 @@ const createNewsCard = (entry) => {
   const title = document.createElement('h4');
   title.textContent = entry.title || '제목 없음';
   card.append(meta, title);
-  String(entry.summary || '').split('\n\n').filter(Boolean).forEach((text) => {
+  const [first, ...rest] = String(entry.summary || '').split('\n\n').filter(Boolean).map((text) => {
     const summary = document.createElement('p');
     summary.className = 'category-news-summary';
     summary.textContent = text;
-    card.append(summary);
+    return summary;
   });
-  card.append(...createSourceLink(entry));
+  if (first) card.append(first);
+  const actions = document.createElement('div');
+  actions.className = 'category-news-actions';
+  if (rest.length) {
+    const more = document.createElement('div');
+    more.className = 'category-news-more';
+    more.hidden = true;
+    more.append(...rest);
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'more-button';
+    const setOpen = (open) => {
+      more.hidden = !open;
+      toggle.textContent = open ? '접기' : '더 보기';
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', `${entry.title || '소식'} ${open ? '접기' : '더 보기'}`);
+    };
+    setOpen(false);
+    toggle.addEventListener('click', () => setOpen(more.hidden));
+    card.append(more);
+    actions.append(toggle);
+  }
+  actions.append(...createSourceLink(entry));
+  card.append(actions);
   return card;
 };
 
-// 분야 제목 + 카드 묶음 공통 틀. limit 을 주면 최신 소식만 그만큼 보여 준다.
-const createCategorySection = (category, entries, limit = entries.length) => {
+// 분야 제목 + 카드 묶음 공통 틀. limit 을 주면 최신 소식만 보이고, 나머지는 「모두 보기」로 그 자리에 펼친다.
+const createCategorySection = (category, entries, limit = entries.length, linkable = false) => {
   const meta = categoryMeta[category];
-  const visible = [...entries].sort(newestFirst).slice(0, limit);
+  const sorted = [...entries].sort(newestFirst);
   const section = document.createElement('section');
   section.className = 'category-news';
   const heading = document.createElement('div');
   heading.className = 'category-news-heading';
-  heading.innerHTML = `<div class="category-heading-label"><span class="category-icon ${meta.tone}"></span><div><h3>${category}</h3><p>${meta.description}</p></div></div><span class="category-count">${visible.length < entries.length ? `전체 ${entries.length}개 · 최신 ${visible.length}개 표시` : `${entries.length}개`}</span>`;
-  heading.querySelector('.category-icon').textContent = meta.icon;
+  heading.innerHTML = `<h3>${category} <span class="category-count">${entries.length}개</span></h3><p>${meta.description}</p>`;
   const grid = document.createElement('div');
   grid.className = 'category-news-grid';
-  grid.append(...visible.map(createNewsCard));
+  const cards = sorted.map((entry) => {
+    const card = createNewsCard(entry);
+    // 지난 글에도 같은 카드가 나오므로 id 는 분야별 업데이트에만 붙인다.
+    if (linkable) card.id = entryId(entry);
+    return card;
+  });
+  grid.append(...cards);
   section.append(heading, grid);
+  const extra = cards.slice(limit);
+  if (extra.length) {
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'show-all-button';
+    const setOpen = (open) => {
+      extra.forEach((card) => { card.hidden = !open; });
+      toggle.textContent = open ? `${category} 접기` : `${category} ${extra.length}개 더 보기`;
+      toggle.setAttribute('aria-expanded', String(open));
+    };
+    setOpen(false);
+    toggle.addEventListener('click', () => {
+      const open = extra[0].hidden;
+      setOpen(open);
+      // 접으면 화면이 아래 분야로 밀리므로 버튼이 보이는 자리를 지킨다.
+      if (!open) toggle.scrollIntoView({ block: 'center', behavior: 'instant' });
+    });
+    section.append(toggle);
+  }
   return section;
 };
+
+// 전체 보기에서는 분야마다 최신 2개만, 분야를 고르면 그 분야의 소식을 모두 보여 준다.
+const overviewLimit = 2;
+let selectCategory = () => {};
+let entryIds = new Set();
 
 const renderCategoryNews = (newsItems, articles, notice = '') => {
   if (!categoryList) return;
   const grouped = new Map(Object.keys(categoryMeta).map((category) => [category, []]));
   newsItems.forEach((item) => categoryForArticle(item).forEach((category) => grouped.get(category).push(item)));
   const covered = new Set([...grouped].filter(([, items]) => items.length).map(([category]) => category));
-  articles.flatMap(toEntries).forEach((entry) => categoryForArticle(entry).filter((category) => !covered.has(category)).forEach((category) => grouped.get(category).push(entry)));
-  categoryList.replaceChildren();
-  if (notice) {
-    const note = document.createElement('p');
-    note.className = 'muted category-source-note';
-    note.textContent = notice;
-    categoryList.append(note);
-  }
+  // 「오늘의 핵심」에 나오는 소식은 RSS 소식이 있는 분야에도 넣는다. 빠지면 눌러도 갈 곳이 없다.
+  articles.forEach((article) => toEntries(article).forEach((entry) => categoryForArticle(entry)
+    .filter((category) => article.highlights?.length || !covered.has(category))
+    .filter((category) => !grouped.get(category).some((item) => item.sourceUrl === entry.sourceUrl && item.title === entry.title))
+    .forEach((category) => grouped.get(category).push(entry))));
   const visibleCategories = [...grouped].filter(([, items]) => items.length);
   if (!visibleCategories.length) {
     categoryList.innerHTML = '<p class="muted">새로운 카테고리 글이 없습니다.</p>';
     return;
   }
-  visibleCategories.forEach(([category, items]) => {
-    const section = createCategorySection(category, items, 4);
-    section.id = categoryId(category);
-    categoryList.append(section);
-  });
+  entryIds = new Set(visibleCategories.flatMap(([, items]) => items.map(entryId)));
+
+  const buttons = new Map(['', ...visibleCategories.map(([category]) => category)].map((category) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'filter-button';
+    button.textContent = category || '전체';
+    if (category) {
+      const count = document.createElement('span');
+      count.textContent = `${grouped.get(category).length}개`;
+      button.append(' ', count);
+    }
+    button.addEventListener('click', () => selectCategory(category));
+    return [category, button];
+  }));
+
+  selectCategory = (selected) => {
+    buttons.forEach((button, category) => button.setAttribute('aria-pressed', String(category === selected)));
+    categoryList.replaceChildren();
+    if (notice) {
+      const note = document.createElement('p');
+      note.className = 'muted category-source-note';
+      note.textContent = notice;
+      categoryList.append(note);
+    }
+    visibleCategories.filter(([category]) => !selected || category === selected).forEach(([category, items]) => {
+      categoryList.append(createCategorySection(category, items, selected ? items.length : overviewLimit, true));
+    });
+  };
+  if (categoryFilter) {
+    categoryFilter.replaceChildren(...buttons.values());
+    categoryFilter.hidden = false;
+  }
+  selectCategory('');
 };
+
+// 주소 끝의 소식(#news-…)을 찾아 내용을 펼친 뒤 그 카드로 이동한다.
+const openFromHash = () => {
+  const id = decodeURIComponent(location.hash.slice(1));
+  if (!id) return;
+  // 다른 분야만 보고 있어 그 소식이 화면에 없으면 전체 보기로 돌아간다.
+  if (entryIds.has(id) && !document.getElementById(id)) selectCategory('');
+  const target = document.getElementById(id);
+  if (!target) return;
+  if (entryIds.has(id)) {
+    if (target.hidden) target.closest('.category-news').querySelector('.show-all-button').click();
+    const toggle = target.querySelector('.more-button[aria-expanded="false"]');
+    if (toggle) toggle.click();
+    target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+  }
+  target.scrollIntoView();
+};
+window.addEventListener('hashchange', () => { if (location.hash.startsWith('#news-')) openFromHash(); });
+document.addEventListener('click', (event) => {
+  const anchor = event.target.closest?.('.headline-list a');
+  if (anchor && anchor.hash === location.hash) {
+    event.preventDefault();
+    openFromHash();
+  }
+});
 
 // 지난 글: 날짜 → 그날의 소식. 같은 원문은 직접 쓴 글을 우선하고 한 번만 보여 준다.
 const groupByDate = (articles, newsItems) => {
@@ -256,26 +365,8 @@ Promise.all([
     const newsItems = Array.isArray(news?.items) ? news.items.filter((item) => item.korean) : [];
     const checkedAt = new Date(news?.fetchedAt || '');
     renderCategoryNews(newsItems, articles, newsItems.length && !Number.isNaN(checkedAt.getTime())
-      ? `개발 소식은 공식 발표를 한국어로 요약했습니다. 새 소식 마지막 확인: ${checkedAt.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'medium', timeStyle: 'short' })}`
+      ? `새 소식 마지막 확인: ${checkedAt.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'medium', timeStyle: 'short' })}`
       : '공식 RSS 소식을 불러오지 못해 확인하고 게시한 글만 표시합니다.');
-    if (learning) {
-      const title = learning.querySelector('#learning-title');
-      const intro = learning.querySelector('.learning-intro');
-      const firstLesson = learning.querySelector('.lesson-card');
-      if (title) title.textContent = '개발 학습 노트';
-      if (intro) intro.textContent = '소식을 읽고 끝내지 않도록, 개념을 이해하고 작은 기능으로 연습하는 순서까지 정리했습니다.';
-      if (firstLesson && !learning.querySelector('.learning-day-heading')) {
-        const heading = document.createElement('div');
-        heading.className = 'learning-day-heading';
-        const headingDate = document.createElement('p');
-        headingDate.className = 'eyebrow';
-        headingDate.textContent = formatDate(articles[0]?.date) || '최신 날짜';
-        const headingTitle = document.createElement('h3');
-        headingTitle.textContent = `학습 노트 ${learning.querySelectorAll('.lesson-card').length}개`;
-        heading.append(headingDate, headingTitle);
-        firstLesson.before(heading);
-      }
-    }
     const grouped = groupByDate(articles, newsItems);
     let selectedDate = [...grouped.keys()].sort().at(-1) || todayKey;
     let calendarCursor = dateFromKey(selectedDate) || new Date();
@@ -365,9 +456,10 @@ Promise.all([
     });
     renderCalendar();
     renderFeed();
+    openFromHash();
   })
   .catch(() => {
-    newsFeed.innerHTML = '<p class="muted">학습 글을 잠시 불러오지 못했습니다.</p>';
+    newsFeed.innerHTML = '<p class="muted">글을 잠시 불러오지 못했습니다.</p>';
     if (categoryList) categoryList.innerHTML = '<p class="muted" role="status">뉴스 카테고리를 불러오지 못했습니다. 잠시 후 다시 확인해 주세요.</p>';
     calendar.remove();
   });
