@@ -1,6 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { feeds } from './news-feed.mjs';
+import { findWriterMemo } from './writer-memo.mjs';
 
 const dir = new URL('../content/updates/', import.meta.url);
 const files = (await readdir(dir)).filter((file) => file.endsWith('.md')).sort();
@@ -8,6 +9,7 @@ const required = ['## 한줄 요약', '## 용어부터 이해하기', '## 왜 �
 const urls = new Set();
 const titles = new Set();
 const errors = [];
+const checkMemo = (label, text) => { const memo = findWriterMemo(text); if (memo) errors.push(`${label}: 작성자 메모로 보이는 말이 있음 「${memo}」`); };
 
 for (const file of files) {
   const text = await readFile(new URL(file, dir), 'utf8');
@@ -25,6 +27,7 @@ for (const file of files) {
   if (sourceUrl && urls.has(sourceUrl)) errors.push(`${file}: duplicate source_url`);
   if (sourceUrl) urls.add(sourceUrl);
   for (const section of required) if (!text.includes(section)) errors.push(`${file}: missing ${section}`);
+  checkMemo(file, text);
   if (/api[_-]?key|sk-[A-Za-z0-9]{20,}|BEGIN PRIVATE KEY/i.test(text)) errors.push(`${file}: possible secret detected`);
 }
 
@@ -35,8 +38,10 @@ for (const file of files) {
   const text = await readFile(new URL(file, dir), 'utf8');
   if (entry.sourceUrl !== text.match(/^source_url:\s*["'](.+?)["']$/m)?.[1]) errors.push(`${file}: index.json 의 sourceUrl 이 다름`);
   const highlights = entry.highlights ?? [];
+  checkMemo(`${file}: index.json 의 summary`, entry.summary);
   if (!highlights.length && (entry.summary ?? '').length < 250) errors.push(`${file}: index.json 의 summary 가 250자보다 짧음`);
   for (const item of highlights) {
+    checkMemo(`${file}: highlights (${item.title})`, item.summary);
     if (!item.category || !item.title || !item.summary || !item.sourceName) errors.push(`${file}: highlights 필수값 없음`);
     if ((item.summary ?? '').length < 250) errors.push(`${file}: highlights 요약이 250자보다 짧음 (${item.title})`);
     if (!/^https?:\/\//.test(item.sourceUrl ?? '') || !text.includes(`(${item.sourceUrl})`)) errors.push(`${file}: highlights 출처가 본문에 없음 (${item.title})`);
@@ -50,6 +55,7 @@ for (const file of files) {
 
 const korean = JSON.parse(await readFile(new URL('../content/news-ko.json', import.meta.url), 'utf8'));
 for (const [url, entry] of Object.entries(korean)) {
+  checkMemo(`news-ko.json (${url})`, entry.summary);
   if (!/^https:\/\//.test(url)) errors.push(`news-ko.json: 원문 주소가 올바르지 않음 (${url})`);
   if (!feeds.some((feed) => feed.id === entry.feed) || Number.isNaN(Date.parse(entry.publishedAt))) errors.push(`news-ko.json: feed 또는 publishedAt 이 올바르지 않음 (${url})`);
   if (!/[가-힣]/.test(entry.title ?? '')) errors.push(`news-ko.json: 한국어 제목이 없음 (${url})`);

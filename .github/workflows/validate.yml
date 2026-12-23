@@ -27,6 +27,7 @@ jobs:
           node --check scripts/validate-content.mjs
           node --check scripts/validate-links.mjs
           node --check scripts/fetch-news.mjs
+          node --check scripts/writer-memo.mjs
       - name: Test news feed parser
         run: npm test
       - name: Validate Markdown and links
