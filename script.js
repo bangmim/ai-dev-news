@@ -18,7 +18,7 @@ const feed = document.createElement('section');
 feed.id = 'latest-updates';
 feed.className = 'latest-updates shell';
 feed.setAttribute('aria-labelledby', 'latest-title');
-feed.innerHTML = '<div class="section-heading"><h2 id="latest-title">지난 글 모아보기</h2><p class="learning-intro">달력에서 날짜를 골라 그날의 소식을 분야별로 볼 수 있습니다.</p></div><div id="news-feed" class="news-feed"><p class="muted">게시된 글을 불러오는 중입니다.</p></div>';
+feed.innerHTML = '<div class="section-heading"><h2 id="latest-title">지난 글 모아보기</h2><p class="learning-intro">달력에서 날짜를 골라 그날의 소식을 분야별로 볼 수 있습니다.</p></div><div class="archive-layout"><div id="news-feed" class="news-feed"><p class="muted">게시된 글을 불러오는 중입니다.</p></div></div>';
 document.querySelector('main').append(feed);
 
 const newsFeed = feed.querySelector('#news-feed');
@@ -33,7 +33,7 @@ const formatDate = (value) => {
 const calendar = document.createElement('div');
 calendar.className = 'archive-calendar';
 calendar.setAttribute('aria-labelledby', 'calendar-title');
-calendar.innerHTML = '<div class="calendar-heading"><div><h3 id="calendar-title">날짜로 찾아보기</h3><p class="calendar-help">글이 있는 날짜는 진하게 표시됩니다.</p></div><div class="calendar-nav"><button type="button" class="calendar-button" data-calendar-action="previous" aria-label="이전 달">←</button><strong class="calendar-month" aria-live="polite"></strong><button type="button" class="calendar-button" data-calendar-action="next" aria-label="다음 달">→</button></div></div><div class="calendar-grid"></div><p class="calendar-status" aria-live="polite"></p>';
+calendar.innerHTML = '<h3 id="calendar-title" class="visually-hidden">날짜로 찾아보기</h3><div class="calendar-nav"><button type="button" class="calendar-button" data-calendar-action="previous">‹</button><strong class="calendar-month" aria-live="polite"></strong><button type="button" class="calendar-button" data-calendar-action="next">›</button></div><div class="calendar-grid"></div><p class="calendar-help">소식이 있는 날</p><p class="calendar-status visually-hidden" aria-live="polite"></p>';
 newsFeed.before(calendar);
 const calendarMonth = calendar.querySelector('.calendar-month');
 const calendarGrid = calendar.querySelector('.calendar-grid');
@@ -133,17 +133,21 @@ const createNewsCard = (entry) => {
   meta.textContent = `${formatDate(entry.date)} · ${entry.feed ? '공식 발표 요약' : '확인하고 게시한 글'}`;
   const title = document.createElement('h4');
   title.textContent = entry.title || '제목 없음';
-  card.append(meta, title);
+  // 접힌 카드는 제목과 첫 문단을 합쳐 같은 줄 수만 보여 준다. 그래서 카드 높이가 모두 같다.
+  const teaser = document.createElement('div');
+  teaser.className = 'category-news-teaser';
+  teaser.append(title);
+  card.append(meta, teaser);
   const [first, ...rest] = String(entry.summary || '').split('\n\n').filter(Boolean).map((text) => {
     const summary = document.createElement('p');
     summary.className = 'category-news-summary';
     summary.textContent = text;
     return summary;
   });
-  if (first) card.append(first);
+  if (first) teaser.append(first);
   const actions = document.createElement('div');
   actions.className = 'category-news-actions';
-  if (rest.length) {
+  if (first) {
     const more = document.createElement('div');
     more.className = 'category-news-more';
     more.hidden = true;
@@ -152,13 +156,14 @@ const createNewsCard = (entry) => {
     toggle.type = 'button';
     toggle.className = 'more-button';
     const setOpen = (open) => {
-      more.hidden = !open;
+      card.classList.toggle('is-open', open);
+      more.hidden = !open || !rest.length;
       toggle.textContent = open ? '접기' : '더 보기';
       toggle.setAttribute('aria-expanded', String(open));
       toggle.setAttribute('aria-label', `${entry.title || '소식'} ${open ? '접기' : '더 보기'}`);
     };
     setOpen(false);
-    toggle.addEventListener('click', () => setOpen(more.hidden));
+    toggle.addEventListener('click', () => setOpen(!card.classList.contains('is-open')));
     card.append(more);
     actions.append(toggle);
   }
@@ -368,7 +373,8 @@ Promise.all([
       ? `새 소식 마지막 확인: ${checkedAt.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'medium', timeStyle: 'short' })}`
       : '공식 RSS 소식을 불러오지 못해 확인하고 게시한 글만 표시합니다.');
     const grouped = groupByDate(articles, newsItems);
-    let selectedDate = [...grouped.keys()].sort().at(-1) || todayKey;
+    const contentDates = [...grouped.keys()].sort();
+    let selectedDate = contentDates.at(-1) || todayKey;
     let calendarCursor = dateFromKey(selectedDate) || new Date();
     calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth(), 1);
 
@@ -379,7 +385,7 @@ Promise.all([
       if (!dayEntries.length) {
         const empty = document.createElement('p');
         empty.className = 'muted';
-        empty.textContent = selectedDate === todayKey ? '오늘 새 글은 없습니다. 달력에서 글이 있는 날짜를 선택해 보세요.' : '선택한 날짜에는 게시된 글이 없습니다.';
+        empty.textContent = '아직 게시된 글이 없습니다.';
         newsFeed.append(empty);
       } else {
         const heading = document.createElement('h3');
@@ -391,15 +397,23 @@ Promise.all([
           if (entries.length) newsFeed.append(createCategorySection(category, entries));
         });
       }
-      calendarStatus.textContent = `${dayLabel} 선택됨${dayEntries.length ? ` · 소식 ${dayEntries.length}개` : ' · 소식 없음'}`;
+      calendarStatus.textContent = `${dayLabel} 선택됨 · 소식 ${dayEntries.length}개`;
+    };
+
+    // 보고 있는 달의 앞뒤에서 소식이 있는 가장 가까운 달을 찾고, 그 달의 최신 날짜를 돌려준다.
+    const nearestDate = (direction) => {
+      const month = dateKey(calendarCursor).slice(0, 7);
+      const months = contentDates.map((date) => date.slice(0, 7)).filter((value) => (direction < 0 ? value < month : value > month));
+      const target = direction < 0 ? months.at(-1) : months[0];
+      return target ? contentDates.filter((date) => date.startsWith(target)).at(-1) : '';
     };
 
     const renderCalendar = () => {
       calendarMonth.textContent = `${calendarCursor.getFullYear()}년 ${calendarCursor.getMonth() + 1}월`;
-      const previousMonth = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() - 1, 1);
-      const nextMonth = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + 1, 1);
-      previousMonthButton.setAttribute('aria-label', `${previousMonth.getFullYear()}년 ${previousMonth.getMonth() + 1}월로 이동`);
-      nextMonthButton.setAttribute('aria-label', `${nextMonth.getFullYear()}년 ${nextMonth.getMonth() + 1}월로 이동`);
+      [[previousMonthButton, nearestDate(-1), '이전'], [nextMonthButton, nearestDate(1), '다음']].forEach(([button, target, label]) => {
+        button.disabled = !target;
+        button.setAttribute('aria-label', target ? `${Number(target.slice(0, 4))}년 ${Number(target.slice(5, 7))}월로 이동` : `${label} 달에는 소식이 없음`);
+      });
       calendarGrid.replaceChildren();
       ['일', '월', '화', '수', '목', '금', '토'].forEach((label) => {
         const weekday = document.createElement('span');
@@ -420,6 +434,7 @@ Promise.all([
         button.setAttribute('aria-label', `${formatDate(key)}${key === todayKey ? ' 오늘' : ''}${grouped.has(key) ? ` 소식 ${grouped.get(key).length}개` : ''}`);
         if (key === todayKey) button.classList.add('is-today');
         if (grouped.has(key)) button.classList.add('has-content');
+        else button.disabled = true;
         if (key === selectedDate) {
           button.classList.add('is-selected');
           button.setAttribute('aria-pressed', 'true');
@@ -428,7 +443,9 @@ Promise.all([
           const movement = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[event.key];
           if (!movement) return;
           const buttons = [...calendarGrid.querySelectorAll('.calendar-date')];
-          const target = buttons[buttons.indexOf(button) + movement];
+          let index = buttons.indexOf(button) + movement;
+          while (buttons[index]?.disabled) index += movement;
+          const target = buttons[index];
           if (target) {
             event.preventDefault();
             target.focus();
@@ -446,10 +463,11 @@ Promise.all([
     };
     calendar.querySelectorAll('[data-calendar-action]').forEach((button) => {
       button.addEventListener('click', () => {
-        const offset = button.dataset.calendarAction === 'previous' ? -1 : 1;
-        calendarCursor = new Date(calendarCursor.getFullYear(), calendarCursor.getMonth() + offset, 1);
-        const isCurrentMonth = calendarCursor.getFullYear() === new Date().getFullYear() && calendarCursor.getMonth() === new Date().getMonth();
-        selectedDate = isCurrentMonth ? todayKey : dateKey(calendarCursor);
+        const target = nearestDate(button.dataset.calendarAction === 'previous' ? -1 : 1);
+        if (!target) return;
+        selectedDate = target;
+        calendarCursor = dateFromKey(target);
+        calendarCursor.setDate(1);
         renderCalendar();
         renderFeed();
       });
