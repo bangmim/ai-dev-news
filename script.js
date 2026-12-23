@@ -18,7 +18,7 @@ const feed = document.createElement('section');
 feed.id = 'latest-updates';
 feed.className = 'latest-updates shell';
 feed.setAttribute('aria-labelledby', 'latest-title');
-feed.innerHTML = '<div class="section-heading"><h2 id="latest-title">지난 글 모아보기</h2><p class="learning-intro">달력에서 날짜를 골라 그날의 소식을 분야별로 볼 수 있습니다.</p></div><div class="archive-layout"><div id="news-feed" class="news-feed"><p class="muted">게시된 글을 불러오는 중입니다.</p></div></div>';
+feed.innerHTML = '<div class="section-heading"><h2 id="latest-title">지난 글 모아보기</h2><p class="learning-intro">어제까지의 소식을 날짜별로 볼 수 있습니다. 오늘 소식은 위의 「분야별 업데이트」에 있습니다.</p></div><div class="archive-layout"><div id="news-feed" class="news-feed"><p class="muted">게시된 글을 불러오는 중입니다.</p></div></div>';
 document.querySelector('main').append(feed);
 
 const newsFeed = feed.querySelector('#news-feed');
@@ -84,6 +84,70 @@ const entryId = (entry) => {
   return `news-${hash.toString(36)}`;
 };
 
+// 새 글·읽음 표시. 「더 보기」나 원문 링크를 누르면 읽은 글이 되고, 기록은 이 브라우저에만 남는다.
+// 처음 방문했을 때 이미 있던 지난 글(before)은 새 글도 읽은 글도 아니므로 아무 표시도 하지 않는다.
+const readStorageKey = 'ai-news-read-v1';
+let readState = null;
+let canSaveReadState = true;
+const readKey = (entry) => entryId(entry.sourceUrl ? { sourceUrl: entry.sourceUrl } : entry);
+const loadReadState = () => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(readStorageKey));
+    if (Array.isArray(saved?.before) && Array.isArray(saved?.read)) return { before: new Set(saved.before), read: new Set(saved.read) };
+  } catch { /* 저장을 막은 브라우저에서는 화면을 닫을 때까지만 기억한다. */ }
+  return null;
+};
+const saveReadState = () => {
+  if (!canSaveReadState) return;
+  try {
+    localStorage.setItem(readStorageKey, JSON.stringify({ before: [...readState.before], read: [...readState.read] }));
+  } catch { /* 저장하지 못해도 글은 그대로 볼 수 있다. */ }
+};
+const startReadState = (entries, latest, complete) => {
+  readState = loadReadState();
+  if (readState) return;
+  // 소식을 일부만 불러온 첫 방문을 저장하면 다음에 예전 글이 새 글로 보인다. 그때는 저장하지 않는다.
+  canSaveReadState = complete;
+  readState = { before: new Set(entries.filter((entry) => String(entry.date) < latest).map(readKey)), read: new Set() };
+  saveReadState();
+};
+const refreshReadMarks = (root = document) => {
+  root.querySelectorAll('[data-read-key]').forEach((element) => {
+    const key = element.dataset.readKey;
+    const read = readState.read.has(key);
+    const fresh = !read && !readState.before.has(key);
+    element.classList.toggle('is-read', read);
+    element.classList.toggle('is-new', fresh);
+    const mark = element.querySelector('.read-mark');
+    mark.textContent = read ? '읽음' : fresh ? '새 글' : '';
+    mark.hidden = !read && !fresh;
+  });
+  root.querySelectorAll('.category-new-count').forEach((element) => {
+    const count = element.closest('.category-news').querySelectorAll('.category-news-card.is-new').length;
+    element.textContent = `새 글 ${count}개`;
+    element.hidden = !count;
+  });
+};
+const markRead = (entry) => {
+  const key = readKey(entry);
+  if (readState.read.has(key)) return;
+  // 다른 탭에서 읽은 기록을 지우지 않도록 저장된 내용에 더한다.
+  readState = loadReadState() || readState;
+  readState.read.add(key);
+  saveReadState();
+  refreshReadMarks();
+};
+const createReadMark = () => {
+  const mark = document.createElement('span');
+  mark.className = 'read-mark';
+  return mark;
+};
+window.addEventListener('storage', (event) => {
+  if (event.key !== readStorageKey || !readState) return;
+  readState = loadReadState() || readState;
+  refreshReadMarks();
+});
+
 // 여러 분야를 묶은 글은 「분야 + 제목」 목록으로 보여 주고, 누르면 아래의 그 소식으로 이동한다.
 const createHeadlines = (highlights) => {
   const list = document.createElement('ul');
@@ -96,7 +160,8 @@ const createHeadlines = (highlights) => {
     category.textContent = highlight.category;
     const title = document.createElement('strong');
     title.textContent = highlight.title;
-    anchor.append(category, title);
+    anchor.dataset.readKey = readKey(highlight);
+    anchor.append(category, title, createReadMark());
     item.append(anchor);
     list.append(item);
   });
@@ -130,7 +195,8 @@ const createNewsCard = (entry) => {
   card.className = 'category-news-card';
   const meta = document.createElement('p');
   meta.className = 'category-news-meta';
-  meta.textContent = `${formatDate(entry.date)} · ${entry.feed ? '공식 발표 요약' : '확인하고 게시한 글'}`;
+  meta.append(createReadMark(), formatDate(entry.date));
+  card.dataset.readKey = readKey(entry);
   const title = document.createElement('h4');
   title.textContent = entry.title || '제목 없음';
   // 접힌 카드는 제목과 첫 문단을 합쳐 같은 줄 수만 보여 준다. 그래서 카드 높이가 모두 같다.
@@ -163,11 +229,16 @@ const createNewsCard = (entry) => {
       toggle.setAttribute('aria-label', `${entry.title || '소식'} ${open ? '접기' : '더 보기'}`);
     };
     setOpen(false);
-    toggle.addEventListener('click', () => setOpen(!card.classList.contains('is-open')));
+    toggle.addEventListener('click', () => {
+      setOpen(!card.classList.contains('is-open'));
+      markRead(entry);
+    });
     card.append(more);
     actions.append(toggle);
   }
-  actions.append(...createSourceLink(entry));
+  const links = createSourceLink(entry);
+  links.forEach((link) => link.addEventListener('click', () => markRead(entry)));
+  actions.append(...links);
   card.append(actions);
   return card;
 };
@@ -180,7 +251,7 @@ const createCategorySection = (category, entries, limit = entries.length, linkab
   section.className = 'category-news';
   const heading = document.createElement('div');
   heading.className = 'category-news-heading';
-  heading.innerHTML = `<h3>${category} <span class="category-count">${entries.length}개</span></h3><p>${meta.description}</p>`;
+  heading.innerHTML = `<h3>${category} <span class="category-count">${entries.length}개</span> <span class="category-new-count" hidden></span></h3><p>${meta.description}</p>`;
   const grid = document.createElement('div');
   grid.className = 'category-news-grid';
   const cards = sorted.map((entry) => {
@@ -210,6 +281,7 @@ const createCategorySection = (category, entries, limit = entries.length, linkab
     });
     section.append(toggle);
   }
+  refreshReadMarks(section);
   return section;
 };
 
@@ -364,15 +436,19 @@ Promise.all([
 ])
   .then(([articles, news]) => {
     if (!Array.isArray(articles)) throw new Error('invalid feed');
-    if (latestDate && articles[0]?.date) latestDate.textContent = formatDate(articles[0].date);
-    renderSummary(articles);
     // 한국어 요약이 있는 소식만 보여 준다.
     const newsItems = Array.isArray(news?.items) ? news.items.filter((item) => item.korean) : [];
+    startReadState([...articles.flatMap(toEntries), ...newsItems], articles[0]?.date || todayKey, Array.isArray(news?.items));
+    if (latestDate && articles[0]?.date) latestDate.textContent = formatDate(articles[0].date);
+    renderSummary(articles);
+    refreshReadMarks(summaryGrid || document);
     const checkedAt = new Date(news?.fetchedAt || '');
     renderCategoryNews(newsItems, articles, newsItems.length && !Number.isNaN(checkedAt.getTime())
       ? `새 소식 마지막 확인: ${checkedAt.toLocaleString('ko-KR', { timeZone: 'Asia/Seoul', dateStyle: 'medium', timeStyle: 'short' })}`
       : '공식 RSS 소식을 불러오지 못해 확인하고 게시한 글만 표시합니다.');
     const grouped = groupByDate(articles, newsItems);
+    // 오늘 소식은 위에 이미 있으므로 지난 글에는 어제까지만 넣는다.
+    [...grouped.keys()].filter((date) => date >= todayKey).forEach((date) => grouped.delete(date));
     const contentDates = [...grouped.keys()].sort();
     let selectedDate = contentDates.at(-1) || todayKey;
     let calendarCursor = dateFromKey(selectedDate) || new Date();
@@ -385,7 +461,7 @@ Promise.all([
       if (!dayEntries.length) {
         const empty = document.createElement('p');
         empty.className = 'muted';
-        empty.textContent = '아직 게시된 글이 없습니다.';
+        empty.textContent = '아직 지난 글이 없습니다.';
         newsFeed.append(empty);
       } else {
         const heading = document.createElement('h3');
