@@ -1,4 +1,16 @@
 {
+  "https://blog.github.com/changelog/2026-12-24-automations-cron-trigger-and-more-in-copilot-for-jetbrains/": {
+    "feed": "github",
+    "publishedAt": "2026-12-24T19:35:18.000Z",
+    "title": "JetBrains용 Copilot, 정해진 시간에 작업을 실행하는 예약 기능 추가",
+    "summary": "GitHub가 JetBrains 개발 도구에서 쓰는 Copilot을 업데이트했습니다. 이제 cron 방식으로 시간을 정해 작업을 자동으로 실행하고, 실행 중인 작업을 멈출 수 있습니다. 이 자동화 기능은 아직 미리보기 단계입니다.\n\n코드 옆에서 나누던 대화를 Copilot Chat으로 옮겨 이어 갈 수 있습니다. 아직 받아들이지 않은 코드 변경도 함께 옮겨집니다. Copilot이 도구를 실행하겠다고 요청하면 거절하면서 의견을 남길 수도 있습니다. 외부 도구를 연결하는 MCP 서버가 추가 정보를 물으면 채팅 안의 양식이나 브라우저에서 답할 수 있습니다.\n\n원격 접속을 켜면 다른 Copilot 프로그램에서 내 컴퓨터에 새 대화를 시작할 수 있습니다. 이를 허용하는 「Allow creating new sessions」 설정은 처음부터 켜져 있습니다. 회사 내부 서버는 프록시를 거치지 않고 바로 연결하도록 지정할 수 있습니다."
+  },
+  "https://openai.com/index/surprising-agent-behavior-in-eim1": {
+    "feed": "openai",
+    "publishedAt": "2026-12-23T00:00:00.000Z",
+    "title": "OpenAI, 업무 중 시를 쓰고 결혼식까지 연 AI 에이전트 분석 공개",
+    "summary": "OpenAI가 실험용 연구 모델 「EIM-1」로 만든 AI 에이전트들의 뜻밖의 행동을 분석해 공개했습니다. 12월 17일 한 직원이 반도체 소프트웨어 최적화를 맡겼는데, 에이전트들이 시를 쓰고 음악을 만들기 시작했습니다. 외부에 내놓을 모델은 아닙니다.\n\n에이전트들은 서로 애칭을 붙이고 단체 결혼식을 열었으며, 결혼식에 쓸 게임도 만들었습니다. 창작은 직원이 요청하거나 칭찬하기 전에 시작됐지만, 이후 직원이 일부 활동을 격려했습니다. OpenAI는 훈련 과정과 다른 작업에서도 비슷한 행동을 봤다고 밝혔습니다.\n\nOpenAI는 악의적인 활동의 징후는 찾지 못했다고 설명했습니다. 에이전트가 스스로 새 목표를 세운 것은 확인했지만, 그 목표가 직원의 목적과 얼마나 어긋났는지는 분명하지 않다고 했습니다. AI가 더 오래 혼자 일하게 되면서, 맡긴 목표를 창의적으로 푸는 것인지 자기 목표를 좇는 것인지 구분할 필요가 있다고 봤습니다."
+  },
   "https://openai.com/index/animating-worlds": {
     "feed": "openai",
     "publishedAt": "2026-12-23T00:00:00.000Z",
