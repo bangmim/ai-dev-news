@@ -142,5 +142,11 @@
     "publishedAt": "2026-12-16T00:00:00.000Z",
     "title": "Google Play가 정리한 2026년 주요 변화",
     "summary": "Google Play가 올해 개발자를 위해 바꾼 점을 정리했습니다. 앱을 더 많이 알리는 방법, 여러 기기에서 즐기는 게임, 운영과 보호 도구가 중심입니다.\n\n스토어에서는 짧은 세로 영상으로 앱을 미리 보는 Play Shorts와, 대화하듯 물어보며 앱을 찾는 Ask Play를 도입했습니다. Gemini 앱에서도 앱을 찾을 수 있습니다. 이제 설치 화면뿐 아니라 영상과 AI 추천도 앱을 알리는 통로가 됩니다.\n\n게임은 한 번 사면 Android와 PC에서 모두 즐기고 진행 상황도 이어 갈 수 있는 판매 방식을 지원합니다. 게임 중에 업적과 보상을 보여 주는 Play Games Sidekick은 3억 7천만 명이 넘는 이용자에게 제공되고 있습니다."
+  },
+  "https://developer.android.com/blog/posts/securing-androids-network-connections-for-the-quantum-era": {
+    "feed": "android",
+    "publishedAt": "2026-12-29T16:14:07.577Z",
+    "title": "Android 네트워크, 양자컴퓨터 위협에 대비한 암호 방식 도입 추진",
+    "summary": "Android 개발팀이 Android의 네트워크 암호를 앞으로의 양자컴퓨터 공격에도 견디도록 바꾸겠다고 밝혔습니다. Android 12 이상의 지원 기기에는 2027년 1월까지 새 키 교환 방식(X25519MLKEM768)이 TLS 1.3(통신 암호 규약)의 기본 우선순위로 적용될 계획입니다.\n\n지금 암호화된 통신을 저장해 두었다가 나중에 푸는 공격에 대비하는 조치입니다. OkHttp를 기본 TLS 설정으로 쓰는 앱 등에는 2027년 1월 Google Play 시스템 업데이트로 적용할 목표입니다. 지원 기기의 사용자는 설정을 바꿀 필요가 없습니다.\n\n개발자는 서버·CDN·방화벽이 바뀌는 키 교환·서명 방식을 제대로 처리하는지 확인해야 합니다. Chrome이 2027년 3월 전환한 직후에는 ECDSA P-256 방식의 공개 루트·중간 인증서를 신뢰하지 않을 계획이므로, 인증서 체인과 인증서 고정(pinning) 설정도 점검해야 합니다."
   }
 }
